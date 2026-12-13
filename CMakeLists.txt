@@ -12,11 +12,13 @@ add_executable(
     string_matching
     src/main.cpp
     src/kmp.cpp
+    src/bmh.cpp
 )
 
-# KMP tests
+# Enable testing
 enable_testing()
 
+# KMP tests
 add_executable(
     test_kmp
     tests/test_kmp.cpp
@@ -31,4 +33,21 @@ target_include_directories(
 add_test(
     NAME kmp
     COMMAND test_kmp
+)
+
+# BMH tests
+add_executable(
+    test_bmh
+    tests/test_bmh.cpp
+    src/bmh.cpp
+)
+
+target_include_directories(
+    test_bmh
+    PRIVATE include
+)
+
+add_test(
+    NAME bmh
+    COMMAND test_bmh
 )
