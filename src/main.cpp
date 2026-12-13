@@ -1,6 +1,7 @@
 #include <iostream>
 
-int main() {
+int main()
+{
     std::cout << "Arabic String Matching Project" << std::endl;
     return 0;
 }
