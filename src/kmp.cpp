@@ -2,12 +2,16 @@
 
 using namespace std;
 
-static vector<int> buildLPS(const string& pattern)
+/*
+ * lps[i] stores the length of the longest proper prefix
+ * which is also a suffix for pattern[0..i].
+ */
+static vector<size_t> buildLPS(const string& pattern)
 {
-    vector<int> lps(pattern.size(), 0);
+    vector<size_t> lps(pattern.size(), 0);
 
-    int len = 0;
-    int i = 1;
+    size_t len = 0;
+    size_t i = 1;
 
     while (i < pattern.size())
     {
@@ -20,7 +24,9 @@ static vector<int> buildLPS(const string& pattern)
         else
         {
             if (len != 0)
+            {
                 len = lps[len - 1];
+            }
             else
             {
                 lps[i] = 0;
@@ -39,12 +45,14 @@ vector<int> kmpSearch(
     vector<int> matches;
 
     if (pattern.empty())
+    {
         return matches;
+    }
 
-    vector<int> lps = buildLPS(pattern);
+    vector<size_t> lps = buildLPS(pattern);
 
-    int i = 0;
-    int j = 0;
+    size_t i = 0;
+    size_t j = 0;
 
     while (i < text.size())
     {
@@ -56,15 +64,27 @@ vector<int> kmpSearch(
 
         if (j == pattern.size())
         {
-            matches.push_back(i - j);
+            matches.push_back(
+                static_cast<int>(i - j));
+
+            /*
+             * Fall back using the LPS table
+             * instead of restarting completely.
+             */
             j = lps[j - 1];
         }
-        else if (i < text.size() && text[i] != pattern[j])
+        else if (
+            i < text.size() &&
+            text[i] != pattern[j])
         {
             if (j != 0)
+            {
                 j = lps[j - 1];
+            }
             else
+            {
                 i++;
+            }
         }
     }
 
