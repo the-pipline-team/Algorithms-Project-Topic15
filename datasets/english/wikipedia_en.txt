@@ -1,0 +1,179 @@
+Artificial intelligence AI is the capability of computational systems to perform tasks typically associated with human intelligence such as learning reasoning problem-solving perception and decision-making It is also a field of research spanning computer science engineering and mathematics that develops and studies methods and software enabling machines to perceive their environment and use learning and intelligence to take actions that maximize their chances of achieving defined goals
+
+Prominent applications of AI include advanced web search engines chatbots virtual assistants autonomous vehicles play and analysis in strategy games and content generation such as text images audio and videos
+
+The traditional goals of AI research include learning reasoning knowledge representation planning natural language processing and perception as well as support for robotics To reach these goals AI researchers use techniques including state space search mathematical optimization formal logic artificial neural networks and methods based on statistics operations research and economics AI also draws upon psychology linguistics philosophy neuroscience and other fields Some companies such as OpenAI Google DeepMind and Meta aim to create artificial general intelligence AGI AI that can complete nearly any cognitive task at least as well as a human
+
+Artificial intelligence was founded as an academic discipline The field went through multiple cycles of optimism throughout its history alternating with periods of disappointment and loss of funding known as AI winters Funding and interest increased substantially when graphics processing units GPUs started being used to accelerate neural networks and deep learning outperformed previous AI techniques This growth accelerated further with transformer architecture The AI boom was spurred on largely by advances in generative AI which can create and modify media In addition to AI safety and unintended consequences and harms from the use of AI ethical concerns AI's long-term effects environmental effects and potential existential risks have prompted discussions of AI regulation
+
+Goals
+
+The general problem of simulating or creating intelligence has been broken down into subproblems These consist of specific traits or capabilities that researchers expect an intelligent system to display The traits described below have received the most attention and cover the scope of AI research
+
+Reasoning and problem-solving
+
+Early researchers developed algorithms that imitated step-by-step reasoning that humans use when solving puzzles or making logical deductions By the late methods were developed for dealing with uncertain or incomplete information employing concepts from probability and economics
+
+Many of these algorithms were insufficient for solving large reasoning problems because they experienced a combinatorial explosion meaning they become exponentially slower as the problems grow Even humans rarely use the step-by-step deduction that early AI research could model Humans solve most of their problems using fast intuitive judgments
+
+Reasoning models a type of large language model LLM trained to generate intermediate chains of thought emerged and allowed improved performance on complex problems in mathematics and coding These models can produce incorrect outputs or hallucinations unlike symbolic reasoning systems
+
+Knowledge representation
+
+AI programs use knowledge to answer questions intelligently and make deductions about real-world facts
+
+Formal knowledge representation and knowledge engineering use symbols to represent words concepts and things in the world A knowledge base is a body of knowledge represented in a form that can be used by a program An ontology is a set of objects relations concepts and properties used by a particular domain of knowledge Formal knowledge has been studied extensively and researchers have developed formalisms for a wide variety of difficult domains
+
+The symbolic approach has difficulty with several problems the breadth of commonsense knowledge the sub-symbolic form of most commonsense knowledge and knowledge acquisition the problem of obtaining knowledge for AI applications
+
+Large language models and some other AI programs do not require explicit symbolic knowledge They acquire knowledge by being trained on the combined text of millions of books and billions of websites Modern AI can also learn about a domain by running experiments Machine learning solves the problems of general knowledge commonsense knowledge and knowledge acquisition but this approach has struggled with accurate recall and valid reasoning
+
+Planning and decision-making
+
+An agent is any entity artificial or not that perceives and takes actions in the world A rational agent has goals or preferences and takes actions to make them happen In automated planning the agent has a specific goal In automated decision-making the agent has preferences and tries to avoid unwanted situations The decision-making agent assigns a number to each situation called its utility that measures how much the agent prefers it For each possible action it can calculate the expected utility and choose the action with the maximum expected utility
+
+In classical planning the agent knows what the effect of any action will be In most real-world problems however the agent might not understand its current situation with certainty nor might it know for certain what will happen after each possible action It must choose an action by making a probabilistic guess and then reassess the situation to see if the action had the desired effect
+
+Alongside thorough testing and improvement based on previous decisions having an explanation for why the agent took certain decisions is a way to build trust especially when the decisions have to be relied upon
+
+In some problems the agent's preferences may be uncertain especially if there are other agents or humans involved These preferences may be learned or the agent can seek information to improve them Information value theory can be used to weigh the value of exploratory or experimental actions The space of possible future actions and situations is typically large so the agents must take actions and evaluate situations while being uncertain of the outcome
+
+A Markov decision process has a transition model that describes the probability that a particular action will change the state in a particular way and a reward function that supplies the utility of each state and the cost of each action A policy associates a decision with each possible state The policy could be calculated by policy iteration or determined by a heuristic or learned
+
+Game theory describes the rational behavior of multiple interacting agents and is used in AI programs that make decisions involving other agents
+
+Learning
+
+Machine learning is the study of programs that can improve their performance on a given task automatically It has been a part of AI from the beginning
+
+In supervised learning the training data is labelled with the expected answers while in unsupervised learning the model identifies patterns or structures in unlabelled data
+
+There are several kinds of machine learning
+
+Unsupervised learning analyses a stream of data finds patterns and makes predictions without any other guidance
+Supervised learning requires labelling the training data with the expected answers and comes in two main varieties classification where the program must learn to predict what category the input belongs in and regression where the program must deduce a numeric function based on numeric input
+Reinforcement learning is when the agent is rewarded for good responses and punished for bad ones The agent learns to choose responses that are classified as good
+Transfer learning is when the knowledge gained from one problem is applied to a new problem
+Deep learning is a type of machine learning that runs inputs through biologically inspired artificial neural networks for all of these types of learning
+
+Computational learning theory can assess learners by computational complexity sample complexity or other notions of optimisation
+
+Natural language processing NLP allows programs to read write and communicate in human languages Specific problems include speech recognition speech synthesis machine translation information extraction information retrieval and question answering
+
+Early work based on generative grammar and semantic networks had difficulty with word-sense disambiguation unless restricted to small domains British linguist and philosopher Margaret Masterman believed it was meaning and not grammar that was the key to understanding languages and that dictionaries and especially thesauri should be the basis of computational language structure
+
+Modern deep learning techniques for NLP include word embedding representing words as vectors encoding their meaning transformers a deep learning architecture using an attention mechanism and others Generative pre-trained transformer GPT language models began to generate coherent text These models were able to achieve human-level performance on many real-world applications
+
+Perception
+
+Machine perception is the ability to use input from sensors such as cameras microphones wireless signals lidar sonar radar and tactile sensors to deduce aspects of the world Computer vision is the ability to analyse visual input
+
+The field includes speech recognition image classification facial recognition object recognition object tracking and robotic perception
+
+Computer science is the study of computation information and automation together with their associated phenomena Included broadly in the sciences computer science spans theoretical disciplines such as algorithms theory of computation and information theory to applied disciplines including the design and implementation of hardware and software An expert in the field is known as a computer scientist
+
+Algorithms and data structures are central to computer science The theory of computation concerns abstract models of computation and general classes of problems that can be solved using them The fields of cryptography and computer security involve studying the means for secure communication and preventing security vulnerabilities Computer graphics and computational geometry address the generation of images Programming language theory considers different ways to describe computational processes and database theory concerns the management of repositories of data Human computer interaction investigates the interfaces through which humans and computers interact and software engineering focuses on the design and principles behind developing software Areas such as operating systems networks and embedded systems investigate the principles and design behind complex systems Computer architecture describes the construction of computer components and computer-operated equipment Artificial intelligence and machine learning aim to synthesize goal-oriented processes such as problem-solving decision-making environmental adaptation planning and learning found in humans and animals Within artificial intelligence computer vision aims to understand and process image and video data while natural language processing aims to understand and process textual and linguistic data
+
+The fundamental concern of computer science is determining what can and cannot be automated The Turing Award is generally recognized as the highest distinction in computer science
+
+Computer programming is the composition of sequences of instructions called programs that computers can follow to perform tasks It typically involves designing and implementing algorithms step-by-step specifications of procedures by writing code in one or more programming languages
+
+Today programmers generally use high-level programming languages that are more easily intelligible to humans than machine code which is directly executed by the central processing unit Proficient programming usually requires expertise in several different subjects including knowledge of the application domain details of programming languages and generic code libraries specialized algorithms and formal logic
+
+Auxiliary tasks accompanying and related to programming include analyzing requirements testing debugging investigating and fixing problems implementation of build systems and management of derived artifacts such as programs machine code While these are sometimes considered programming often the term software development is used for this larger overall process with the terms programming implementation and coding reserved for the writing and editing of code per se Sometimes software development is known as software engineering especially when it employs formal methods or follows an engineering design process
+
+Whatever the approach to development may be the final program must satisfy some fundamental properties The following properties are among the most important
+
+Reliability how often the results of a program are correct This depends on conceptual correctness of algorithms and minimization of programming mistakes such as mistakes in resource management and logic errors
+
+Robustness how well a program anticipates problems due to errors This includes situations such as incorrect inappropriate or corrupt data unavailability of needed resources such as memory operating system services and network connections user error and unexpected power outages
+
+Usability the ease with which a person can use the program for its intended purpose This involves textual graphical and sometimes hardware elements that improve the clarity intuitiveness cohesiveness and completeness of a program's user interface
+
+Portability the range of computer hardware and operating system platforms on which the source code of a program can be compiled or interpreted and run
+
+Maintainability the ease with which a program can be modified by its present or future developers to make improvements customize fix bugs and security holes or adapt it to new environments
+
+Efficiency and performance the measure of system resources a program consumes such as processor time memory space disk usage and network bandwidth The less resources used the better This also includes careful management of resources and eliminating memory leaks Speed resource usage and performance are important for programs that bottleneck the system
+
+In computer science a data structure is a way to organize and store data that is usually chosen for efficient access to data More precisely a data structure is the physical implementation of a data type including specifications of the data organization and storage format as well as functions or operations for working with this data Data structures are closely related to abstract data types ADTs
+
+The data structure describes the representation of data in memory and how operations are carried out while the ADT describes the logical form of the data type what operations are allowed and what results they produce without describing how those operations are implemented
+
+Efficient data structures are essential for managing large datasets and are fundamental to algorithm design Relational databases commonly use B-tree indices for data retrieval while compiler implementations usually use hash tables to look up identifiers Filesystems and search engines make extensive use of specialized data structures
+
+Data structures are used to organize data in both primary memory RAM and secondary storage such as disks
+
+Implementing a data structure involves writing a set of subroutines such as insertion deletion traversal or lookup that create and manipulate instances of that structure Data structures can be implemented using a variety of programming languages and techniques A data structure corresponds directly to a single concrete implementation in contrast to an ADT which describes behavior and operations independently of any particular implementation There may be multiple concrete data structures for the same ADT for example a linked list or a resizable array for the list ADT As such the efficiency of a data structure is closely tied to its concrete implementation
+
+Data structures generally rely on the ability of a computer to store and access data via memory addresses that can be stored in memory and manipulated by the program For example arrays and records store elements in contiguous memory locations requiring a rigid layout but allowing fast indexed access In contrast linked data structures such as linked lists and trees store addresses of related elements within their structure enabling flexible memory usage and dynamic resizing These different methods of data structuring come with different tradeoffs and are suited to different tasks For instance the contiguous memory allocation in arrays facilitates rapid access and modification operations leading to optimized performance in sequential data processing scenarios
+
+Most assembly languages and some low-level languages such as BCPL lack built-in support for data structures On the other hand many high-level programming languages and some higher-level assembly languages have special syntax or other built-in support for certain data structures such as records and arrays For example the C and Pascal languages support structs and records respectively in addition to vectors and multi-dimensional arrays
+
+Most programming languages feature some sort of library mechanism that allows data structure implementations to be reused by different programs Modern languages usually come with standard libraries that implement the most common data structures Examples are the C++ Standard Template Library the Java Collections Framework and the Microsoft NET Framework
+
+Modern languages also generally support modular programming the separation between the interface of a library module and its implementation Some provide opaque data types that allow clients to hide implementation details Object-oriented programming languages such as C++ Java and Smalltalk typically use classes for this purpose
+
+Many known data structures have concurrent versions which allow multiple computing threads to access a single concrete instance of a data structure simultaneously
+
+In mathematics and computer science an algorithm is a finite sequence of mathematically rigorous instructions typically used to solve a class of specific problems or to perform a computation. Algorithms are used as specifications for performing calculations and data processing. More advanced algorithms can use conditionals to divert the code execution through various routes and deduce valid inferences achieving automation eventually. Using human characteristics as descriptors of machines in metaphorical ways was already practiced by Alan Turing with terms such as memory search and stimulus.
+
+In contrast heuristics are applied to problems without well-defined correct or optimal results. For example although social media recommender systems are commonly called algorithms they actually rely on heuristics since there is no truly correct recommendation.
+
+As an effective method an algorithm can be expressed within a finite amount of space and time and in a well-defined formal language for calculating a function. Starting from an initial state and initial input the instructions describe a computation that when executed proceeds through a finite number of well-defined successive states eventually producing output and terminating at a final ending state. The transition from one state to the next is not necessarily deterministic some algorithms known as randomized algorithms incorporate random input.
+
+The mathematical formalization of the notion of algorithm is distinct from the formalization of computable functions. In particular the equivalence of classical models of computability does not by itself provide a formal definition of an algorithm since different algorithms can compute the same function. Several approaches have therefore sought to characterize algorithms as mathematical objects.
+
+Yuri Gurevich developed the theory of abstract state machines (ASMs) as a formal characterization of sequential algorithms. His sequential ASM thesis states that every sequential algorithm is behaviorally equivalent to a sequential ASM with the equivalence established step by step. Gurevich formulated axioms for sequential algorithms and proved the corresponding characterization theorem.
+
+A different approach was developed by Yiannis N. Moschovakis who proposed a mathematical theory of algorithms based on set-theoretic objects and distinguished algorithms from their implementations. His theory was developed in connection with questions of computational complexity and with the mathematical analysis of particular algorithms.
+
+There are many possible representations and Turing machine programs can be expressed as a sequence of machine tables as flowcharts and drakon-charts as a form of rudimentary machine code or assembly code called sets of quadruples and more.
+
+Algorithm representations can also be classified into three accepted levels of Turing machine description: high-level description implementation description and formal description.
+
+A high-level description describes the qualities of the algorithm itself ignoring how it is implemented on the Turing machine.
+
+An implementation description describes the general manner in which the machine moves its head and stores data to carry out the algorithm but does not give exact states.
+
+In the most detail a formal description gives the exact state table and list of transitions of the Turing machine.
+
+A string-searching algorithm sometimes called string-matching algorithm is an algorithm that searches a body of text for portions that match by pattern.
+
+A basic example of string searching is when the pattern and the searched text are arrays of elements of an alphabet. The alphabet may be a human language alphabet for example the letters A through Z and other applications may use a binary alphabet or a DNA alphabet in bioinformatics.
+
+In practice the method of feasible string-search algorithm may be affected by the string encoding. In particular if a variable-width encoding is in use then it may be slower to find a character perhaps requiring time proportional to the character position. This may significantly slow some search algorithms. One of many possible solutions is to search for the sequence of code units instead but doing so may produce false matches unless the encoding is specifically designed to avoid it.
+
+One might request the first occurrence of "to" which is the fourth word or all occurrences of which there are several or the last which is the fifth word from the end.
+
+Very commonly however various constraints are added. For example one might want to match the "needle" only where it consists of one or more complete words perhaps defined as not having other letters immediately adjacent on either side. In that case a search for "hew" or "low" should fail for the example sentence above even though those literal strings do occur.
+
+Another common example involves normalization. For many purposes a search for a phrase such as "to be" should succeed even in places where there is something else intervening between the "to" and the "be":
+
+More than one space. Other whitespace characters such as tabs non-breaking spaces line-breaks etc. Less commonly a hyphen or soft hyphen. In structured texts tags or even arbitrarily large but parenthetical things such as footnotes list-numbers or other markers embedded images and so on.
+
+Many symbol systems include characters that are synonymous at least for some purposes:
+
+Latin-based alphabets distinguish lower-case from upper-case but for many purposes string search is expected to ignore the distinction.
+Many languages include ligatures where one composite character is equivalent to two or more other characters.
+Many writing systems involve diacritical marks such as accents or vowel points which may vary in their usage or be of varying importance in matching.
+DNA sequences can involve non-coding segments which may be ignored for some purposes or polymorphisms that lead to no change in the encoded proteins which may not count as a true difference for some other purposes.
+Some languages have rules where a different character or form of character must be used at the start middle or end of words.
+
+Finally for strings that represent natural language aspects of the language itself become involved. For example one might wish to find all occurrences of a word despite it having alternate spellings prefixes or suffixes etc.
+
+Another more complex type of search is regular expression searching where the user constructs a pattern of characters or other symbols and any match to the pattern should fulfill the search.
+
+The National Aeronautics and Space Administration is an independent agency of the U.S. federal government responsible for the United States' civil space program as well as research in aeronautics and space. Headquartered in Washington D.C. NASA operates field centers across the US and is organized into three mission directorates: Human Spaceflight Research and Technology and Science.
+
+Established amid the Space Race NASA succeeded the National Advisory Committee for Aeronautics (NACA) to give the US space program a distinct civilian orientation focused on peaceful applications. Since then it has led most American spaceflight programs including Project Mercury Project Gemini the Apollo program Skylab the Space Shuttle program the International Space Station (ISS) and the ongoing multinational Artemis program.
+
+NASA maintains extensive ground and communications infrastructure including the Deep Space Network and the Near Earth Network. Its science programs focus on Earth observation through the Earth Observing System heliophysics research Solar System exploration with robotic missions such as New Horizons and the Perseverance rover and astrophysics investigations using space-based observatories including the James Webb Space Telescope and the Hubble Space Telescope. The Launch Services Program oversees operations for uncrewed launches.
+
+The agency supports the ISS through international partnerships and highly successful commercial initiatives such as the Commercial Crew Program and Commercial Resupply Services. NASA also leads the development of the Orion spacecraft and the Space Launch System rocket for the Artemis program. NASA collaborates globally with organizations including the European Space Agency (ESA) the Japan Aerospace Exploration Agency (JAXA) the Canadian Space Agency (CSA) and Russia's Roscosmos as well as domestically with US agencies such as the National Oceanic and Atmospheric Administration the United States Geological Survey and the United States Space Force. NASA's missions and media initiatives including the NASA+ streaming service contribute significantly to its public visibility and outreach. The agency has also influenced popular culture since the historic Apollo Moon landing. Since then its administrator has been Jared Isaacman.
+
+In computing a database is an organized collection of data or a type of data store based on the use of a database management system (DBMS) the software that interacts with end users applications and the database itself to capture and analyze the data. The DBMS additionally encompasses the core facilities provided to administer the database. The sum total of the database the DBMS and the associated applications can be referred to as a database system. Often the term database is also used loosely to refer to any of the DBMS the database system or an application associated with the database.
+
+Small databases can be stored on a file system while large databases are hosted on computer clusters or cloud storage. The design of databases spans formal techniques and practical considerations including data modeling efficient data representation and storage query languages security and privacy of sensitive data and distributed computing issues including supporting concurrent access and fault tolerance.
+
+Computer scientists may classify database management systems according to the database models that they support. Relational databases became dominant in the 1980s. These model data as rows and columns in a series of tables and the vast majority use SQL for writing and querying data. In the 2000s non-relational databases became popular collectively referred to as NoSQL because they use different query languages.
