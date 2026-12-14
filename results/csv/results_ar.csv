@@ -1,0 +1,91 @@
+Algorithm,Dataset,Pattern,PatternLength,ExecutionTimeMicroseconds,Matches
+KMP,Arabic,مصر,6,323,36
+BMH,Arabic,مصر,6,245,36
+Aho,Arabic,مصر,6,974,36
+KMP,Arabic,النيل,10,391,9
+BMH,Arabic,النيل,10,206,9
+Aho,Arabic,النيل,10,1327,9
+KMP,Arabic,علم,6,327,13
+BMH,Arabic,علم,6,254,13
+Aho,Arabic,علم,6,1088,13
+KMP,Arabic,جامعة,10,354,8
+BMH,Arabic,جامعة,10,238,8
+Aho,Arabic,جامعة,10,1062,8
+KMP,Arabic,القاهرة,14,384,2
+BMH,Arabic,القاهرة,14,172,2
+Aho,Arabic,القاهرة,14,1230,2
+KMP,Arabic,البرمجة,14,346,16
+BMH,Arabic,البرمجة,14,146,16
+Aho,Arabic,البرمجة,14,1255,16
+KMP,Arabic,الحاسوب,14,271,26
+BMH,Arabic,الحاسوب,14,121,26
+Aho,Arabic,الحاسوب,14,980,26
+KMP,Arabic,البيانات,16,287,64
+BMH,Arabic,البيانات,16,100,64
+Aho,Arabic,البيانات,16,829,64
+KMP,Arabic,الشبكات,14,199,3
+BMH,Arabic,الشبكات,14,116,3
+Aho,Arabic,الشبكات,14,750,3
+KMP,Arabic,المبرمج,14,204,7
+BMH,Arabic,المبرمج,14,108,7
+Aho,Arabic,المبرمج,14,716,7
+KMP,Arabic,الخوارزمية,20,236,0
+BMH,Arabic,الخوارزمية,20,79,0
+Aho,Arabic,الخوارزمية,20,706,0
+KMP,Arabic,الخوارزميات,22,207,2
+BMH,Arabic,الخوارزميات,22,89,2
+Aho,Arabic,الخوارزميات,22,863,2
+KMP,Arabic,الجامعة,14,208,3
+BMH,Arabic,الجامعة,14,91,3
+Aho,Arabic,الجامعة,14,702,3
+KMP,Arabic,الحضارة,14,201,6
+BMH,Arabic,الحضارة,14,93,6
+Aho,Arabic,الحضارة,14,706,6
+KMP,Arabic,الذكاء,12,229,5
+BMH,Arabic,الذكاء,12,117,5
+Aho,Arabic,الذكاء,12,723,5
+KMP,Arabic,الاصطناعي,18,202,4
+BMH,Arabic,الاصطناعي,18,66,4
+Aho,Arabic,الاصطناعي,18,706,4
+KMP,Arabic,التعلم,12,231,4
+BMH,Arabic,التعلم,12,103,4
+Aho,Arabic,التعلم,12,781,4
+KMP,Arabic,الحوسبة,14,208,2
+BMH,Arabic,الحوسبة,14,82,2
+Aho,Arabic,الحوسبة,14,712,2
+KMP,Arabic,اللغة,10,209,7
+BMH,Arabic,اللغة,10,107,7
+Aho,Arabic,اللغة,10,701,7
+KMP,Arabic,النصوص,12,215,3
+BMH,Arabic,النصوص,12,106,3
+Aho,Arabic,النصوص,12,719,3
+KMP,Arabic,علم الحاسوب,21,192,4
+BMH,Arabic,علم الحاسوب,21,70,4
+Aho,Arabic,علم الحاسوب,21,636,4
+KMP,Arabic,الذكاء الاصطناعي,31,203,4
+BMH,Arabic,الذكاء الاصطناعي,31,49,4
+Aho,Arabic,الذكاء الاصطناعي,31,718,4
+KMP,Arabic,قواعد البيانات,27,214,15
+BMH,Arabic,قواعد البيانات,27,70,15
+Aho,Arabic,قواعد البيانات,27,525,15
+KMP,Arabic,قاعدة البيانات,27,180,14
+BMH,Arabic,قاعدة البيانات,27,70,14
+Aho,Arabic,قاعدة البيانات,27,539,14
+KMP,Arabic,هندسة البرمجيات,29,193,1
+BMH,Arabic,هندسة البرمجيات,29,59,1
+Aho,Arabic,هندسة البرمجيات,29,516,1
+KMP,Arabic,معالجة اللغة الطبيعية,40,205,2
+BMH,Arabic,معالجة اللغة الطبيعية,40,54,2
+Aho,Arabic,معالجة اللغة الطبيعية,40,580,2
+KMP,Arabic,جامعة الإسكندرية,31,189,1
+BMH,Arabic,جامعة الإسكندرية,31,54,1
+Aho,Arabic,جامعة الإسكندرية,31,617,1
+KMP,Arabic,مصر العربية,21,198,3
+BMH,Arabic,مصر العربية,21,92,3
+Aho,Arabic,مصر العربية,21,593,3
+KMP,Arabic,اللغة العربية,25,247,0
+BMH,Arabic,اللغة العربية,25,96,0
+Aho,Arabic,اللغة العربية,25,2093,0
+KMP,Arabic,نظام التشغيل,23,231,0
+BMH,Arabic,نظام التشغيل,23,91,0
+Aho,Arabic,نظام التشغيل,23,762,0
