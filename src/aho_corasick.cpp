@@ -1,66 +1,72 @@
 #include "aho_corasick.h"
 
 #include <queue>
+#include <stdexcept>
 
 using namespace std;
 
 AhoCorasick::AhoCorasick()
 {
-    trie.emplace_back();
+    trie.emplace_back(); // root
 }
 
-void AhoCorasick::addPattern(
-    const string& pattern,
-    int patternId)
+void AhoCorasick::addPattern(const string& pattern, int patternId)
 {
     if (pattern.empty())
-    {
         return;
-    }
 
-    if (patternId >= static_cast<int>(patternLengths.size()))
-    {
-        patternLengths.resize(patternId + 1);
-    }
+    if (patternId < 0)
+        throw invalid_argument("patternId must be >= 0");
+
+    if (static_cast<size_t>(patternId) >= patternLengths.size())
+        patternLengths.resize(static_cast<size_t>(patternId) + 1);
 
     patternLengths[patternId] = pattern.size();
 
+    // Walk down the trie, creating nodes as needed.
     int current = 0;
-
     for (char c : pattern)
     {
-        if (!trie[current].next.count(c))
+        auto it = trie[current].next.find(c);
+        if (it == trie[current].next.end())
         {
-            trie[current].next[c] =
-                static_cast<int>(trie.size());
-
-            trie.emplace_back();
+            int newNode = static_cast<int>(trie.size());
+            trie[current].next[c] = newNode;
+            trie.emplace_back(); // may reallocate, so no references are kept
+            current = newNode;
         }
-
-        current = trie[current].next[c];
+        else
+        {
+            current = it->second;
+        }
     }
 
-    trie[current].output.push_back(patternId);
-
+    trie[current].own.push_back(patternId);
     built = false;
 }
 
 /*
- * Build failure links and merge outputs
- * from suffix states.
+ * Builds failure links with a breadth-first search.
+ *
+ * fail(v) is the longest proper suffix of v's string that is also in the trie.
+ * output(v) = own(v) + output(fail(v)), so a node reports every pattern
+ * that ends at it, including shorter patterns ("he" inside "she").
+ *
+ * Outputs are reset from `own` first, so calling this again is safe
+ * and does not create duplicate matches.
  */
 void AhoCorasick::buildFailureLinks()
 {
+    for (Node& node : trie)
+    {
+        node.output = node.own;
+        node.fail = 0;
+    }
+
     queue<int> q;
 
     for (const auto& edge : trie[0].next)
-    {
-        int child = edge.second;
-
-        trie[child].fail = 0;
-
-        q.push(child);
-    }
+        q.push(edge.second); // depth-1 nodes fail to the root
 
     while (!q.empty())
     {
@@ -70,90 +76,52 @@ void AhoCorasick::buildFailureLinks()
         for (const auto& edge : trie[current].next)
         {
             char c = edge.first;
-            int nextNode = edge.second;
+            int child = edge.second;
 
-            int failState = trie[current].fail;
+            // Follow failure links until a node with an edge on c is found.
+            int f = trie[current].fail;
+            while (f != 0 && trie[f].next.count(c) == 0)
+                f = trie[f].fail;
 
-            while (
-                failState != 0 &&
-                !trie[failState].next.count(c))
-            {
-                failState =
-                    trie[failState].fail;
-            }
+            auto it = trie[f].next.find(c);
+            trie[child].fail = (it != trie[f].next.end()) ? it->second : 0;
 
-            if (trie[failState].next.count(c))
-            {
-                failState =
-                    trie[failState].next[c];
-            }
+            // Parent nodes are processed first (BFS), so this output is final.
+            const vector<int>& inherited = trie[trie[child].fail].output;
+            trie[child].output.insert(trie[child].output.end(),
+                                      inherited.begin(), inherited.end());
 
-            trie[nextNode].fail =
-                failState;
-
-            /*
-             * Merge outputs from the
-             * failure state.
-             */
-            for (int id :
-                 trie[failState].output)
-            {
-                trie[nextNode]
-                    .output
-                    .push_back(id);
-            }
-
-            q.push(nextNode);
+            q.push(child);
         }
     }
 
     built = true;
 }
 
-vector<pair<int, int>> AhoCorasick::search(
-    const string& text)
+vector<pair<int, int>> AhoCorasick::search(const string& text)
 {
-    vector<pair<int, int>> matches;
-
     if (!built)
-    {
         buildFailureLinks();
-    }
 
+    vector<pair<int, int>> matches;
     int state = 0;
 
     for (size_t i = 0; i < text.size(); i++)
     {
         char c = text[i];
 
-        while (
-            state != 0 &&
-            !trie[state].next.count(c))
-        {
-            state =
-                trie[state].fail;
-        }
+        // On mismatch, fall back along failure links.
+        while (state != 0 && trie[state].next.count(c) == 0)
+            state = trie[state].fail;
 
-        if (trie[state].next.count(c))
-        {
-            state =
-                trie[state].next[c];
-        }
+        auto it = trie[state].next.find(c);
+        state = (it != trie[state].next.end()) ? it->second : 0;
 
-        for (int patternId :
-             trie[state].output)
+        // Report every pattern ending at position i.
+        for (int patternId : trie[state].output)
         {
-            int startPosition =
-                static_cast<int>(i)
-                - static_cast<int>(
-                    patternLengths[patternId])
-                + 1;
-
-            matches.push_back(
-            {
-                patternId,
-                startPosition
-            });
+            int start = static_cast<int>(i + 1 - patternLengths[patternId]);
+            matches.push_back({patternId, start});
         }
     }
 
