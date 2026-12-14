@@ -13,6 +13,7 @@ add_executable(
     src/main.cpp
     src/kmp.cpp
     src/bmh.cpp
+    src/aho_corasick.cpp
 )
 
 # Enable testing
@@ -50,4 +51,21 @@ target_include_directories(
 add_test(
     NAME bmh
     COMMAND test_bmh
+)
+
+# Aho-Corasick tests
+add_executable(
+    test_aho
+    tests/test_aho.cpp
+    src/aho_corasick.cpp
+)
+
+target_include_directories(
+    test_aho
+    PRIVATE include
+)
+
+add_test(
+    NAME aho
+    COMMAND test_aho
 )
