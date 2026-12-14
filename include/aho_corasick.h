@@ -19,11 +19,13 @@ private:
 
     std::vector<Node> trie;
 
+    // Stores pattern lengths by pattern id.
+    std::vector<size_t> patternLengths;
+
+    bool built = false;
+
 public:
 
-std::vector<std::pair<int, int>> search(
-    const std::string& text
-);
     AhoCorasick();
 
     void addPattern(
@@ -33,4 +35,11 @@ std::vector<std::pair<int, int>> search(
 
     void buildFailureLinks();
 
+    /*
+     * Returns:
+     * (patternId, startPosition)
+     */
+    std::vector<std::pair<int, int>> search(
+        const std::string& text
+    );
 };

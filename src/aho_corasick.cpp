@@ -1,4 +1,5 @@
 #include "aho_corasick.h"
+
 #include <queue>
 
 using namespace std;
@@ -12,6 +13,18 @@ void AhoCorasick::addPattern(
     const string& pattern,
     int patternId)
 {
+    if (pattern.empty())
+    {
+        return;
+    }
+
+    if (patternId >= static_cast<int>(patternLengths.size()))
+    {
+        patternLengths.resize(patternId + 1);
+    }
+
+    patternLengths[patternId] = pattern.size();
+
     int current = 0;
 
     for (char c : pattern)
@@ -27,12 +40,18 @@ void AhoCorasick::addPattern(
         current = trie[current].next[c];
     }
 
-    trie[current].output.push_back(
-        patternId);
+    trie[current].output.push_back(patternId);
+
+    built = false;
 }
+
+/*
+ * Build failure links and merge outputs
+ * from suffix states.
+ */
 void AhoCorasick::buildFailureLinks()
 {
-    std::queue<int> q;
+    queue<int> q;
 
     for (const auto& edge : trie[0].next)
     {
@@ -72,6 +91,10 @@ void AhoCorasick::buildFailureLinks()
             trie[nextNode].fail =
                 failState;
 
+            /*
+             * Merge outputs from the
+             * failure state.
+             */
             for (int id :
                  trie[failState].output)
             {
@@ -83,11 +106,19 @@ void AhoCorasick::buildFailureLinks()
             q.push(nextNode);
         }
     }
+
+    built = true;
 }
+
 vector<pair<int, int>> AhoCorasick::search(
     const string& text)
 {
     vector<pair<int, int>> matches;
+
+    if (!built)
+    {
+        buildFailureLinks();
+    }
 
     int state = 0;
 
@@ -99,21 +130,30 @@ vector<pair<int, int>> AhoCorasick::search(
             state != 0 &&
             !trie[state].next.count(c))
         {
-            state = trie[state].fail;
+            state =
+                trie[state].fail;
         }
 
         if (trie[state].next.count(c))
         {
-            state = trie[state].next[c];
+            state =
+                trie[state].next[c];
         }
 
-        for (int patternId : trie[state].output)
+        for (int patternId :
+             trie[state].output)
         {
+            int startPosition =
+                static_cast<int>(i)
+                - static_cast<int>(
+                    patternLengths[patternId])
+                + 1;
+
             matches.push_back(
-                {
-                    patternId,
-                    static_cast<int>(i)
-                });
+            {
+                patternId,
+                startPosition
+            });
         }
     }
 
