@@ -1,3 +1,4 @@
+// Tests for AhoCorasick. Returns 0 if all tests pass, 1 otherwise (works with ctest).
 #include <algorithm>
 #include <iostream>
 #include <random>
@@ -8,382 +9,184 @@
 
 using namespace std;
 
-/*
- * Naive multi-pattern search.
- * Returns (patternId, startPosition).
- */
-vector<pair<int, int>> naiveMultiSearch(
-    const string& text,
-    const vector<string>& patterns)
+using Matches = vector<pair<int, int>>; // (patternId, startPosition)
+
+static bool allPassed = true;
+
+// Brute-force reference: checks every position for every pattern.
+static Matches naiveMultiSearch(const string& text, const vector<string>& patterns)
 {
-    vector<pair<int, int>> matches;
-
-    for (size_t patternId = 0;
-         patternId < patterns.size();
-         patternId++)
+    Matches matches;
+    for (size_t id = 0; id < patterns.size(); id++)
     {
-        const string& pattern =
-            patterns[patternId];
-
-        if (pattern.empty())
-        {
+        const string& p = patterns[id];
+        if (p.empty())
             continue;
-        }
-
-        for (size_t i = 0;
-             i + pattern.size() <= text.size();
-             i++)
-        {
-            bool found = true;
-
-            for (size_t j = 0;
-                 j < pattern.size();
-                 j++)
-            {
-                if (text[i + j] != pattern[j])
-                {
-                    found = false;
-                    break;
-                }
-            }
-
-            if (found)
-            {
-                matches.push_back(
-                {
-                    static_cast<int>(
-                        patternId),
-                    static_cast<int>(i)
-                });
-            }
-        }
+        for (size_t i = 0; i + p.size() <= text.size(); i++)
+            if (text.compare(i, p.size(), p) == 0)
+                matches.push_back({static_cast<int>(id), static_cast<int>(i)});
     }
-
-    sort(matches.begin(),
-         matches.end());
-
+    sort(matches.begin(), matches.end());
     return matches;
 }
 
-bool checkExact(
-    const string& testName,
-    AhoCorasick& ac,
-    const string& text,
-    vector<pair<int, int>> expected)
+static void printMatches(const Matches& m)
 {
-    auto actual =
-        ac.search(text);
+    for (const auto& p : m)
+        cout << " (" << p.first << "," << p.second << ")";
+    cout << '\n';
+}
 
-    sort(actual.begin(),
-         actual.end());
-
-    sort(expected.begin(),
-         expected.end());
+static void checkExact(const string& name, AhoCorasick& ac, const string& text, Matches expected)
+{
+    Matches actual = ac.search(text);
+    sort(actual.begin(), actual.end());
+    sort(expected.begin(), expected.end());
 
     if (actual != expected)
     {
-        cout << "FAIL: "
-             << testName
-             << endl;
-
-        return false;
+        allPassed = false;
+        cout << "FAIL: " << name << "\n  expected:";
+        printMatches(expected);
+        cout << "  got:     ";
+        printMatches(actual);
+        return;
     }
-
-    cout << "PASS: "
-         << testName
-         << endl;
-
-    return true;
+    cout << "PASS: " << name << '\n';
 }
 
-int main()
+static void fixedTests()
 {
-    bool allPassed = true;
-
-    /*
-     * Classic Aho-Corasick example
-     */
     {
         AhoCorasick ac;
-
         ac.addPattern("he", 0);
         ac.addPattern("she", 1);
         ac.addPattern("his", 2);
         ac.addPattern("hers", 3);
-
         ac.buildFailureLinks();
-
-        allPassed &= checkExact(
-            "classic example",
-            ac,
-            "ushers",
-            {
-                {0, 2},
-                {1, 1},
-                {3, 2}
-            });
+        checkExact("classic example", ac, "ushers", {{0, 2}, {1, 1}, {3, 2}});
     }
-
-    /*
-     * Overlapping matches
-     */
     {
         AhoCorasick ac;
-
         ac.addPattern("aa", 0);
-
-        ac.buildFailureLinks();
-
-        allPassed &= checkExact(
-            "overlapping matches",
-            ac,
-            "aaaa",
-            {
-                {0, 0},
-                {0, 1},
-                {0, 2}
-            });
+        checkExact("overlapping matches", ac, "aaaa", {{0, 0}, {0, 1}, {0, 2}});
     }
-
-    /*
-     * Arabic UTF-8
-     */
     {
         AhoCorasick ac;
-
         ac.addPattern("مصر", 0);
         ac.addPattern("البرمجة", 1);
-
-        ac.buildFailureLinks();
-
-        allPassed &= checkExact(
-            "arabic utf8",
-            ac,
-            "البرمجة في مصر",
-            {
-                {1, 0},
-                {0, 20}
-            });
+        // "البرمجة" = 14 bytes, then " في " = 6 bytes, so "مصر" starts at byte 20.
+        checkExact("arabic utf8", ac, "البرمجة في مصر", {{1, 0}, {0, 20}});
     }
-
-    /*
-     * No match
-     */
     {
         AhoCorasick ac;
-
+        ac.addPattern("مصر", 0);
+        ac.addPattern("مصر العربية", 1);
+        checkExact("arabic nested patterns", ac, "جمهورية مصر العربية", {{0, 15}, {1, 15}});
+    }
+    {
+        AhoCorasick ac;
         ac.addPattern("xyz", 0);
-
+        checkExact("no match", ac, "abcdef", {});
+    }
+    {
+        AhoCorasick ac;
+        ac.addPattern("abc", 0);
+        checkExact("empty text", ac, "", {});
+    }
+    {
+        AhoCorasick ac;
+        ac.addPattern("", 0);
+        ac.addPattern("b", 1);
+        checkExact("empty pattern ignored", ac, "ab", {{1, 1}});
+    }
+    {
+        AhoCorasick ac;
+        ac.addPattern("abcdef", 0);
+        checkExact("pattern longer than text", ac, "abc", {});
+    }
+    {
+        AhoCorasick ac;
+        ac.addPattern("def", 0);
+        checkExact("match at end", ac, "abcdef", {{0, 3}});
+    }
+    {
+        AhoCorasick ac;
+        ac.addPattern("ab", 0);
+        ac.addPattern("ab", 1);
+        checkExact("same pattern, two ids", ac, "ab", {{0, 0}, {1, 0}});
+    }
+    {
+        AhoCorasick ac;
+        ac.addPattern("ab", 0);
+        ac.addPattern("b", 1);
         ac.buildFailureLinks();
-
-        allPassed &= checkExact(
-            "no match",
-            ac,
-            "abcdef",
-            {});
+        ac.buildFailureLinks();
+        checkExact("build called twice", ac, "ab", {{0, 0}, {1, 1}});
     }
-
-    /*
-     * Randomized validation:
-     * multiple patterns
-     * English alphabet
-     */
     {
-        mt19937 rng(42);
+        AhoCorasick ac;
+        ac.addPattern("ab", 0);
+        ac.addPattern("b", 1);
+        checkExact("before adding", ac, "ab", {{0, 0}, {1, 1}});
+        ac.addPattern("x", 2);
+        checkExact("add pattern after search", ac, "abx", {{0, 0}, {1, 1}, {2, 2}});
+    }
+}
 
-        const string alphabet =
-            "abc";
+// Random texts and 1-5 random patterns, compared with brute force.
+static void randomTests(const string& name, const vector<string>& alphabet,
+                        int iterations, int maxTextLen, int maxPatternLen)
+{
+    mt19937 rng(42); // fixed seed for reproducibility
 
-        for (int test = 0;
-             test < 1000;
-             test++)
+    auto randomString = [&](int length) {
+        string s;
+        for (int i = 0; i < length; i++)
+            s += alphabet[rng() % alphabet.size()];
+        return s;
+    };
+
+    for (int test = 0; test < iterations; test++)
+    {
+        string text = randomString(static_cast<int>(rng() % (maxTextLen + 1)));
+
+        vector<string> patterns;
+        int patternCount = static_cast<int>(rng() % 5) + 1;
+        for (int p = 0; p < patternCount; p++)
+            patterns.push_back(randomString(static_cast<int>(rng() % maxPatternLen) + 1));
+
+        AhoCorasick ac;
+        for (size_t id = 0; id < patterns.size(); id++)
+            ac.addPattern(patterns[id], static_cast<int>(id));
+
+        Matches actual = ac.search(text);
+        sort(actual.begin(), actual.end());
+        Matches expected = naiveMultiSearch(text, patterns);
+
+        if (actual != expected)
         {
-            string text;
-
-            int textLen =
-                rng() % 30 + 1;
-
-            for (int i = 0;
-                 i < textLen;
-                 i++)
-            {
-                text +=
-                    alphabet[
-                        rng() %
-                        alphabet.size()];
-            }
-
-            vector<string> patterns;
-
-            int patternCount =
-                rng() % 5 + 1;
-
-            for (int p = 0;
-                 p < patternCount;
-                 p++)
-            {
-                string pattern;
-
-                int patternLen =
-                    rng() % 5 + 1;
-
-                for (int j = 0;
-                     j < patternLen;
-                     j++)
-                {
-                    pattern +=
-                        alphabet[
-                            rng() %
-                            alphabet.size()];
-                }
-
-                patterns.push_back(
-                    pattern);
-            }
-
-            AhoCorasick ac;
-
-            for (size_t i = 0;
-                 i < patterns.size();
-                 i++)
-            {
-                ac.addPattern(
-                    patterns[i],
-                    static_cast<int>(i));
-            }
-
-            ac.buildFailureLinks();
-
-            auto actual =
-                ac.search(text);
-
-            auto expected =
-                naiveMultiSearch(
-                    text,
-                    patterns);
-
-            sort(actual.begin(),
-                 actual.end());
-
-            if (actual != expected)
-            {
-                cout
-                    << "FAIL: randomized english "
-                    << test
-                    << endl;
-
-                return 1;
-            }
+            allPassed = false;
+            cout << "FAIL: random " << name << " #" << test << " text=\"" << text << "\"\n  expected:";
+            printMatches(expected);
+            cout << "  got:     ";
+            printMatches(actual);
+            return; // one example is enough
         }
     }
+    cout << "PASS: random " << name << '\n';
+}
 
-    /*
-     * Randomized Arabic test
-     */
-    {
-        mt19937 rng(42);
-
-        const vector<string> alphabet =
-        {
-            "م",
-            "ص",
-            "ر"
-        };
-
-        for (int test = 0;
-             test < 500;
-             test++)
-        {
-            string text;
-
-            int textLen =
-                rng() % 20 + 1;
-
-            for (int i = 0;
-                 i < textLen;
-                 i++)
-            {
-                text += alphabet[
-                    rng() %
-                    alphabet.size()];
-            }
-
-            vector<string> patterns;
-
-            int patternCount =
-                rng() % 5 + 1;
-
-            for (int p = 0;
-                 p < patternCount;
-                 p++)
-            {
-                string pattern;
-
-                int patternLen =
-                    rng() % 3 + 1;
-
-                for (int j = 0;
-                     j < patternLen;
-                     j++)
-                {
-                    pattern +=
-                        alphabet[
-                            rng() %
-                            alphabet.size()];
-                }
-
-                patterns.push_back(
-                    pattern);
-            }
-
-            AhoCorasick ac;
-
-            for (size_t i = 0;
-                 i < patterns.size();
-                 i++)
-            {
-                ac.addPattern(
-                    patterns[i],
-                    static_cast<int>(i));
-            }
-
-            ac.buildFailureLinks();
-
-            auto actual =
-                ac.search(text);
-
-            auto expected =
-                naiveMultiSearch(
-                    text,
-                    patterns);
-
-            sort(actual.begin(),
-                 actual.end());
-
-            if (actual != expected)
-            {
-                cout
-                    << "FAIL: randomized arabic "
-                    << test
-                    << endl;
-
-                return 1;
-            }
-        }
-    }
-
-    cout
-        << "PASS: randomized tests"
-        << endl;
+int main()
+{
+    fixedTests();
+    randomTests("english", {"a", "b", "c"}, 5000, 30, 5);
+    randomTests("arabic", {"م", "ص", "ر"}, 5000, 20, 3);
+    randomTests("bytes", {"\xfe", "\xff", "a"}, 5000, 30, 4); // negative char values
 
     if (!allPassed)
-    {
         return 1;
-    }
 
-    cout
-        << "All Aho-Corasick tests passed."
-        << endl;
-
+    cout << "All Aho-Corasick tests passed.\n";
     return 0;
 }
