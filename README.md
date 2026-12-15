@@ -43,6 +43,9 @@ The planned experiments will compare:
 ├── CMakeLists.txt
 ├── README.md
 ├── TEAM_TASKS.md
+├── analysis/
+│   ├── analyze.py
+│   └── requirements.txt
 ├── benchmarks/
 │   └── benchmark.cpp
 ├── datasets/
@@ -53,6 +56,7 @@ The planned experiments will compare:
 │       ├── wikipedia_en.txt
 │       └── patterns_en.txt
 ├── docs/
+│   └── analysis.md
 ├── include/
 │   ├── aho_corasick.h
 │   ├── bmh.h
@@ -60,7 +64,8 @@ The planned experiments will compare:
 ├── results/
 │   ├── README.md
 │   ├── csv/
-│   └── plots/
+│   ├── plots/
+│   └── tables/
 ├── src/
 │   ├── aho_corasick.cpp
 │   ├── bmh.cpp
@@ -74,16 +79,18 @@ The planned experiments will compare:
 
 ## Implementation status
 
-The repository currently contains the CMake project, dataset placeholders and source/test files. The algorithm headers and source files are ready for implementation, and the test and benchmark files contain TODO markers.
+| Part | Status |
+| --- | --- |
+| KMP, BMH, Aho-Corasick | Implemented on UTF-8 bytes |
+| Unit tests | Normal, missing and overlapping matches, plus randomized checks against a brute-force search |
+| Benchmark | Exports timing CSVs to `results/csv/` |
+| Analysis | Plots in `results/plots/`, tables in `results/tables/`, write-up in [docs/analysis.md](docs/analysis.md) |
 
-Planned additions include:
+Still to do:
 
-- Algorithm implementations and public interfaces
-- UTF-8 decoding for code-point matching
-- A naive implementation as a correctness baseline
-- Unit tests for normal matches, missing patterns and overlapping matches
-- A benchmark executable that exports timing and memory results
-- Tables and plots under `results/`
+- UTF-8 decoding for code-point (`char32_t`) matching (research question 2)
+- Memory-use measurement
+- Final paper and presentation
 
 ## Build and run
 
@@ -123,6 +130,33 @@ Options: `--runs N`, `--warmup N`, `--repeat K` (concatenate the text K times fo
 
 Times are in nanoseconds (median, min and max of the measured runs). Aho-Corasick preprocessing and search are timed separately. KMP and BMH build their tables inside the search call, so only their total time is reported. The benchmark exits with code 1 if the algorithms disagree on a match count.
 
+## Analysis and plots
+
+Requirements: Python 3 with pandas, matplotlib and tabulate.
+
+```bash
+pip install -r analysis/requirements.txt
+python3 analysis/analyze.py
+```
+
+The script reads `results/csv/results_single.csv` and `results/csv/results_multi.csv`, saves plots to `results/plots/` and summary tables to `results/tables/`. Rerun it after every new benchmark run. The full discussion is in [docs/analysis.md](docs/analysis.md).
+
+## Key results
+
+Median time per text byte for single-pattern search (lower is faster):
+
+| Algorithm | English (ns/byte) | Arabic (ns/byte) |
+| --- | ---: | ---: |
+| KMP | 2.46 | 4.71 |
+| BMH | 1.78 | 1.37 |
+| Aho-Corasick | 5.93 | 12.99 |
+
+- **One pattern:** BMH is the fastest in both languages, and it is faster on Arabic. Arabic letters take 2 bytes in UTF-8, so patterns are longer in bytes and BMH skips further.
+- **Many patterns:** Aho-Corasick is 4–9× faster than running KMP or BMH once per pattern (0.69 ms vs 2.8–3.2 ms in English, 0.47 ms vs 1.9–4.2 ms in Arabic).
+- **Language:** KMP and Aho-Corasick take about twice as long per byte on Arabic text.
+
+![Multi-pattern search](results/plots/multi_pattern.png)
+
 ## Datasets
 
 The repository includes local UTF-8 sample texts and pattern lists:
@@ -134,16 +168,16 @@ The repository includes local UTF-8 sample texts and pattern lists:
 
 The datasets contain natural-language text related to computing, algorithms, databases and artificial intelligence. Arabic and English patterns are stored one pattern per line. Matching should be exact and case-sensitive, and overlapping matches should be counted.
 
-## Planned benchmark method
+## Benchmark method
 
-The benchmark will use consistent compiler settings for every implementation and report preprocessing and search phases separately.
+The benchmark uses the same compiler settings for every implementation. It reports Aho-Corasick preprocessing and search separately.
 
 - Warm up before measurements
 - Repeat runs and report median and spread
 - Measure match correctness against a brute-force reference
-- Compare Arabic and English texts at multiple sizes
+- Compare Arabic and English texts (larger inputs with `--repeat K`)
 - Compare pattern counts for single-pattern and multi-pattern methods
-- Record text size, pattern count, implementation, language, runtime and memory use
+- Record text size, pattern count, implementation, language and runtime (memory use is not measured yet)
 - Store generated measurements and plots in `results/csv/` and `results/plots/`
 
 ## Timeline
@@ -173,10 +207,4 @@ Late submissions lose 10% per day unless agreed with the instructor in advance.
 
 The detailed assignment breakdown is maintained in [TEAM_TASKS.md](TEAM_TASKS.md).
 
-## References
 
-- Knuth, Morris, Pratt. *Fast Pattern Matching in Strings*. SIAM Journal on Computing, 1977.
-- Boyer, Moore. *A Fast String Searching Algorithm*. Communications of the ACM, 1977.
-- Horspool. *Practical Fast Searching in Strings*. Software: Practice and Experience, 1980.
-- Aho, Corasick. *Efficient String Matching: An Aid to Bibliographic Search*. Communications of the ACM, 1975.
-- Faro, Lecroq. *The Exact Online String Matching Problem: A Review of the Most Recent Results*. ACM Computing Surveys, 2013.
