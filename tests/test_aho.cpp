@@ -1,6 +1,7 @@
 // Tests for AhoCorasick. Returns 0 if all tests pass, 1 otherwise (works with ctest).
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <random>
 #include <string>
 #include <vector>
@@ -9,7 +10,7 @@
 
 using namespace std;
 
-using Matches = vector<pair<int, int>>; // (patternId, startPosition)
+using Matches = vector<pair<int, size_t>>; // (patternId, startPosition)
 
 static bool allPassed = true;
 
@@ -24,7 +25,7 @@ static Matches naiveMultiSearch(const string& text, const vector<string>& patter
             continue;
         for (size_t i = 0; i + p.size() <= text.size(); i++)
             if (text.compare(i, p.size(), p) == 0)
-                matches.push_back({static_cast<int>(id), static_cast<int>(i)});
+                matches.push_back({static_cast<int>(id), i});
     }
     sort(matches.begin(), matches.end());
     return matches;
@@ -57,6 +58,13 @@ static void checkExact(const string& name, AhoCorasick& ac, const string& text, 
 
 static void fixedTests()
 {
+    {
+        AhoCorasick ac;
+        ac.addPattern("a", numeric_limits<int>::max());
+        ac.addPattern("aa", 2);
+        checkExact("sparse IDs and suffixes", ac, "aa",
+                   {{numeric_limits<int>::max(), 0}, {numeric_limits<int>::max(), 1}, {2, 0}});
+    }
     {
         AhoCorasick ac;
         ac.addPattern("he", 0);
@@ -134,6 +142,88 @@ static void fixedTests()
     }
 }
 
+// Fail each successive allocation made by one insertion, independent of the
+// container implementation's allocation sizes and growth policy.
+class ThrowingResource : public pmr::memory_resource
+{
+public:
+    int remaining = -1;
+private:
+    void* do_allocate(size_t bytes, size_t alignment) override
+    {
+        if (remaining == 0)
+            throw bad_alloc();
+        if (remaining > 0)
+            --remaining;
+        return pmr::new_delete_resource()->allocate(bytes, alignment);
+    }
+    void do_deallocate(void* p, size_t bytes, size_t alignment) override
+    {
+        pmr::new_delete_resource()->deallocate(p, bytes, alignment);
+    }
+    bool do_is_equal(const pmr::memory_resource& other) const noexcept override
+    {
+        return this == &other;
+    }
+};
+
+static void allocationRecovery(bool populated)
+{
+    for (int allowance = 0;; ++allowance)
+    {
+        ThrowingResource memory;
+        AhoCorasick ac(&memory);
+        Matches previous;
+        if (populated)
+        {
+            ac.addPattern("ab", 0);
+            ac.addPattern("b", 1);
+            previous = {{0, 0}, {0, 3}, {1, 1}, {1, 4}, {1, 5}};
+        }
+        ac.buildFailureLinks();
+        memory.remaining = allowance;
+        try
+        {
+            ac.addPattern("abbc", 7);
+            break; // every allocation before this point has been exercised
+        }
+        catch (const bad_alloc&)
+        {
+            memory.remaining = -1;
+        }
+        auto matches = ac.search("abcabbc");
+        sort(matches.begin(), matches.end());
+        if (matches != previous)
+            throw runtime_error("failed insertion changed previous matches");
+        ac.addPattern("abbc", 7);
+        previous.emplace_back(7, 3);
+        matches = ac.search("abcabbc");
+        sort(matches.begin(), matches.end());
+        if (matches != previous)
+            throw runtime_error("retry after failed insertion produced wrong matches");
+    }
+}
+
+static void idAndCodepointTests()
+{
+    BasicAhoCorasick<char32_t> ac;
+    ac.addPattern(U"م😀", 7);
+    for (int invalid : {7, -1})
+    {
+        try
+        {
+            ac.addPattern(U"😀", invalid);
+            throw runtime_error("accepted invalid pattern ID");
+        }
+        catch (const invalid_argument&) {}
+    }
+    ac.addPattern(U"😀", 3);
+    auto matches = ac.search(U"😀م😀م😀");
+    sort(matches.begin(), matches.end());
+    if (matches != Matches{{3, 0}, {3, 2}, {3, 4}, {7, 1}, {7, 3}})
+        throw runtime_error("incorrect code-point offsets");
+}
+
 // Random texts and 1-5 random patterns, compared with brute force.
 static void randomTests(const string& name, const vector<string>& alphabet,
                         int iterations, int maxTextLen, int maxPatternLen)
@@ -180,6 +270,9 @@ static void randomTests(const string& name, const vector<string>& alphabet,
 int main()
 {
     fixedTests();
+    allocationRecovery(false);
+    allocationRecovery(true);
+    idAndCodepointTests();
     randomTests("english", {"a", "b", "c"}, 5000, 30, 5);
     randomTests("arabic", {"م", "ص", "ر"}, 5000, 20, 3);
     randomTests("bytes", {"\xfe", "\xff", "a"}, 5000, 30, 4); // negative char values

@@ -1,231 +1,166 @@
-# Algorithms-Project-Topic15
+# Arabic and English String Matching
 
-A C++17 algorithms course project comparing exact string-matching methods on Arabic and English UTF-8 text.
+A C++17 command-line program for exact string matching, with a benchmark suite comparing **Knuth–Morris–Pratt (KMP)**, **Boyer–Moore–Horspool (BMH)**, and **Aho–Corasick** on Arabic and English text.
 
-## Project goal
+Search a file for multiple literal patterns, report every overlapping match, and compare algorithm performance on UTF-8 bytes and decoded Unicode code points.
 
-The project evaluates and compares:
+## Features
 
-- **KMP** (Knuth-Morris-Pratt)
-- **BMH** (Boyer-Moore-Horspool)
-- **Aho-Corasick**
+- Three matching algorithms with exact, case-sensitive results.
+- A search command that accepts one pattern per line and reports byte offsets.
+- Benchmarks for individual patterns and increasing pattern counts in both representations.
+- Separate preprocessing and search timings, plus retained matcher heap measurements.
+- Match-position verification against a brute-force reference before timing.
+- CSV results, reproducible plots, and summary tables.
 
-The main research question is whether these algorithms rank differently when applied to Arabic text and English text, and how UTF-8 byte matching compares with Unicode code-point matching.
+## Requirements
 
-## Research questions
+- CMake 3.20 or newer.
+- A compiler and standard library supporting C++17, including `std::filesystem` and polymorphic memory resources.
+- Python 3 for integration tests; pandas, matplotlib, and tabulate for analysis.
 
-1. How does text language affect the practical performance of KMP, BMH, and Aho-Corasick?
-2. Does matching raw UTF-8 bytes differ from matching decoded Unicode code points?
-3. How does the number of patterns affect single-pattern and multi-pattern algorithms?
+The commands below assume a Unix-like shell and are run from the repository root.
 
-## Algorithms
-
-| Algorithm | Patterns | Preprocessing | Search | Intended use |
-| --- | ---: | --- | --- | --- |
-| KMP | 1 | O(m) | O(n) | Linear-time single-pattern matching |
-| BMH | 1 | O(m + σ) | O(nm) worst case | Practical single-pattern matching |
-| Aho-Corasick | Many | O(M) to build the trie | O(n + z) | Multiple patterns and overlapping matches |
-
-Here, `m` is the pattern length, `n` is the text length, `σ` is the alphabet size, `M` is the total pattern length, and `z` is the number of matches.
-
-The planned experiments will compare:
-
-- Each algorithm on Arabic and English datasets
-- UTF-8 bytes (`char`) and Unicode code points (`char32_t`)
-- KMP and BMH once per pattern versus Aho-Corasick once for the complete pattern set
-- Preprocessing time and search time separately
-- Memory use and match correctness
-
-## Project structure
-
-```text
-.
-├── CMakeLists.txt
-├── README.md
-├── TEAM_TASKS.md
-├── analysis/
-│   ├── analyze.py
-│   └── requirements.txt
-├── benchmarks/
-│   └── benchmark.cpp
-├── datasets/
-│   ├── arabic/
-│   │   ├── wikipedia_ar.txt
-│   │   └── patterns_ar.txt
-│   └── english/
-│       ├── wikipedia_en.txt
-│       └── patterns_en.txt
-├── docs/
-│   └── analysis.md
-├── include/
-│   ├── aho_corasick.h
-│   ├── bmh.h
-│   └── kmp.h
-├── results/
-│   ├── README.md
-│   ├── csv/
-│   ├── plots/
-│   └── tables/
-├── src/
-│   ├── aho_corasick.cpp
-│   ├── bmh.cpp
-│   ├── kmp.cpp
-│   └── main.cpp
-└── tests/
-    ├── test_aho.cpp
-    ├── test_bmh.cpp
-    └── test_kmp.cpp
-```
-
-## Implementation status
-
-| Part | Status |
-| --- | --- |
-| KMP, BMH, Aho-Corasick | Implemented on UTF-8 bytes |
-| Unit tests | Normal, missing and overlapping matches, plus randomized checks against a brute-force search |
-| Benchmark | Exports timing CSVs to `results/csv/` |
-| Command-line tool | `string_matching` searches a UTF-8 text file (English or Arabic) for a list of patterns with KMP, BMH, Aho-Corasick or all three |
-| Analysis | Plots in `results/plots/`, tables in `results/tables/`, write-up in [docs/analysis.md](docs/analysis.md) |
-
-Still to do:
-
-- UTF-8 decoding for code-point (`char32_t`) matching (research question 2)
-- Memory-use measurement
-- Final paper and presentation
-
-## Build and run
-
-Requirements:
-
-- CMake 3.10 or newer
-- A C++17 compiler
+## Build
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+cmake --build build --parallel
 ```
 
-Search a text file for every pattern in a patterns file:
+This builds `string_matching`, `benchmark`, and the C++ test executables.
+
+## Search a text file
+
+```text
+./build/string_matching <text_file> <patterns_file> [algorithm]
+```
+
+| Argument | Description |
+| --- | --- |
+| `text_file` | File containing the text to search. |
+| `patterns_file` | One literal pattern per line; empty lines are skipped. |
+| `algorithm` | `kmp`, `bmh`, `ac`, or `all`. Defaults to `all`. |
+
+Search the bundled English sample with KMP:
 
 ```bash
-./build/string_matching <text_file> <patterns_file> [algorithm]
-
 ./build/string_matching datasets/english/wikipedia_en.txt datasets/english/patterns_en.txt kmp
+```
+
+Run all three algorithms on the Arabic sample:
+
+```bash
 ./build/string_matching datasets/arabic/wikipedia_ar.txt datasets/arabic/patterns_ar.txt
 ```
 
-- `text_file`: the text to search, in UTF-8 (English or Arabic)
-- `patterns_file`: one pattern per line; empty lines are skipped
-- `algorithm` (optional): `kmp`, `bmh`, `ac` (Aho-Corasick) or `all` (default)
+Use your own files and save the output:
 
-For each algorithm the program prints its name, the total number of matches and the positions of every pattern:
+```bash
+./build/string_matching "my text.txt" "my patterns.txt" ac > matches.txt
+```
+
+For a small example, a text file containing `banana` and a pattern file containing `ana` produce this result block with KMP:
 
 ```text
 Algorithm: KMP
-Total matches: 390
-Pattern "AI" found at positions: [24, 518, 727, ...]
+Total matches: 2
+Pattern "ana" found at positions: [1, 3]
 ```
 
-Positions are byte offsets into the UTF-8 text, so an Arabic letter counts as 2 bytes. A UTF-8 byte-order mark and Windows line endings are handled. If a file cannot be opened or the algorithm name is not recognised, the program prints an error and exits with code 1.
+The command also prints input paths, text size, and pattern count before the result blocks.
 
-Run the tests:
+### Matching behavior
+
+- Patterns are literal strings, not regular expressions. Matching is case-sensitive and includes overlapping occurrences.
+- The search command matches raw bytes. Positions are **zero-based byte offsets**, not character indices. An Arabic character may occupy multiple UTF-8 bytes.
+- An initial UTF-8 byte-order mark is removed from each input file. Offsets refer to the text after that removal.
+- Both LF and CRLF pattern-file line endings are accepted. Other pattern whitespace is preserved.
+- Unicode normalization, case folding, and grapheme matching are not performed. Visually similar strings with different encodings may not match.
+- Unicode code-point comparison is available in the benchmark; the search command has no representation option.
+
+The search command returns `0` on success and `1` for reported argument, input, or output errors. Diagnostics are written to standard error.
+
+## Run the tests
 
 ```bash
-ctest --test-dir build
+ctest --test-dir build --output-on-failure
 ```
 
-Run the benchmark (writes CSV files to `results/csv/`):
+The suite covers algorithm correctness, overlapping matches, Unicode offsets, allocation-failure recovery, CLI behavior, benchmark input handling, CSV round-trips, and analysis consistency. Python integration tests are registered when Python is available. The analysis test requires the analysis dependencies and is skipped if they are missing.
+
+## Run the benchmark
 
 ```bash
-./build/benchmark                      # 3 warm-up + 21 measured runs per case
-./build/benchmark --runs 51 --repeat 20  # more runs, text concatenated 20 times
+./build/benchmark
 ```
 
-Options: `--runs N`, `--warmup N`, `--repeat K` (concatenate the text K times for a larger input), `--root DIR`, `--out DIR`.
-
-| File | Contents |
-| --- | --- |
-| `results_en.csv`, `results_ar.csv` | One pattern at a time, per language |
-| `results_single.csv` | Both single-pattern files combined |
-| `results_multi.csv` | All patterns at once: KMP and BMH loop over the list, Aho-Corasick builds one automaton |
-
-Times are in nanoseconds (median, min and max of the measured runs). Aho-Corasick preprocessing and search are timed separately. KMP and BMH build their tables inside the search call, so only their total time is reported. The benchmark exits with code 1 if the algorithms disagree on a match count.
-
-## Analysis and plots
-
-Requirements: Python 3 with pandas, matplotlib and tabulate.
+By default, each case uses three warm-up rounds and 21 measured rounds on the bundled datasets. Execution order rotates across algorithms and representations. Complete match positions are checked against a brute-force reference before measurement.
 
 ```bash
-pip install -r analysis/requirements.txt
-python3 analysis/analyze.py
+./build/benchmark --runs 51 --warmup 5 --repeat 20
 ```
 
-The script reads `results/csv/results_single.csv` and `results/csv/results_multi.csv`, saves plots to `results/plots/` and summary tables to `results/tables/`. Rerun it after every new benchmark run. The full discussion is in [docs/analysis.md](docs/analysis.md).
-
-## Key results
-
-Median time per text byte for single-pattern search (lower is faster):
-
-| Algorithm | English (ns/byte) | Arabic (ns/byte) |
-| --- | ---: | ---: |
-| KMP | 2.46 | 4.71 |
-| BMH | 1.78 | 1.37 |
-| Aho-Corasick | 5.93 | 12.99 |
-
-- **One pattern:** BMH is the fastest in both languages, and it is faster on Arabic. Arabic letters take 2 bytes in UTF-8, so patterns are longer in bytes and BMH skips further.
-- **Many patterns:** Aho-Corasick is 4–9× faster than running KMP or BMH once per pattern (0.69 ms vs 2.8–3.2 ms in English, 0.47 ms vs 1.9–4.2 ms in Arabic).
-- **Language:** KMP and Aho-Corasick take about twice as long per byte on Arabic text.
-
-![Multi-pattern search](results/plots/multi_pattern.png)
-
-## Datasets
-
-The repository includes local UTF-8 sample texts and pattern lists:
-
-| Language | Text | Patterns |
+| Option | Default | Description |
 | --- | --- | --- |
-| Arabic | `datasets/arabic/wikipedia_ar.txt` | `datasets/arabic/patterns_ar.txt` |
-| English | `datasets/english/wikipedia_en.txt` | `datasets/english/patterns_en.txt` |
+| `--runs N` | `21` | Measured rounds per case; at least 1. |
+| `--warmup N` | `3` | Unrecorded warm-up rounds; at least 0. |
+| `--repeat K` | `1` | Concatenate each text K times; at least 1. |
+| `--root DIR` | Source directory recorded at build time | Root containing the expected `datasets/english/` and `datasets/arabic/` files. |
+| `--out DIR` | `<root>/results/csv` | Destination for all five CSV files. |
 
-The datasets contain natural-language text related to computing, algorithms, databases and artificial intelligence. Arabic and English patterns are stored one pattern per line. Matching should be exact and case-sensitive, and overlapping matches should be counted.
+For an isolated run that preserves the bundled results:
 
-## Benchmark method
+```bash
+./build/benchmark --runs 5 --warmup 1 --out /tmp/string-matching-results
+```
 
-The benchmark uses the same compiler settings for every implementation. It reports Aho-Corasick preprocessing and search separately.
+The benchmark requires nonempty text and pattern sets and validates UTF-8 for code-point decoding. It returns `0` on success and `2` for caught errors. Running it with the default destination replaces the bundled CSVs.
 
-- Warm up before measurements
-- Repeat runs and report median and spread
-- Measure match correctness against a brute-force reference
-- Compare Arabic and English texts (larger inputs with `--repeat K`)
-- Compare pattern counts for single-pattern and multi-pattern methods
-- Record text size, pattern count, implementation, language and runtime (memory use is not measured yet)
-- Store generated measurements and plots in `results/csv/` and `results/plots/`
-
-## Timeline
-
-The project runs for approximately 8 weeks. Exact due dates will be announced by the instructor.
-
-| Week | Deliverable | What it must contain | Weight |
-| ---: | --- | --- | ---: |
-| 2 | Proposal (1-2 pages) | Research question, hypotheses, algorithms to compare, benchmark instances, baselines, measures, related work (at least 5 papers), and the work split among members | 10% |
-| 5 | Progress report (2 pages) | Working, tested implementations; benchmarking harness; baseline results compared with published numbers; first results of the project comparison; plan for the remaining weeks | 15% |
-| 8 | Final paper (8-12 pages) | Full paper containing the research question, algorithms, benchmark setup, experimental results, analysis, and conclusion | 50% |
-| 8 | Code repository | Public GitHub repository that reproduces every table and plot in the paper | 10% |
-| 8 | Presentation (10 minutes + 5 minutes Q&A) | Question, algorithms, key results, and what was learned; every member presents | 15% |
-
-Late submissions lose 10% per day unless agreed with the instructor in advance.
-
-## Team tasks
-
-| Member | Responsibility |
+| Output | Contents |
 | --- | --- |
-| Member 1 | Implement KMP and correctness tests |
-| Member 2 | Implement Boyer-Moore-Horspool and correctness tests |
-| Member 3 | Implement Aho-Corasick and correctness tests |
-| Member 4 | Prepare and document Arabic and English datasets |
-| Member 5 | Build and run the benchmark system |
-| Member 6 | Analyze results and prepare plots and project report |
+| `results_en.csv`, `results_ar.csv` | Each pattern separately, using UTF-8 bytes. |
+| `results_single.csv` | Both single-pattern datasets combined. |
+| `results_multi.csv` | Full pattern lists using UTF-8 bytes. |
+| `results_sweep.csv` | Byte and code-point comparisons at pattern counts 1, 2, 4, 8, … and the full list. |
 
-The detailed assignment breakdown is maintained in [TEAM_TASKS.md](TEAM_TASKS.md).
+Timings exclude file I/O, decoding, correctness checks, and teardown. Memory values measure retained matcher heap requests, not peak process memory. Files are replaced atomically one at a time; the analysis checks a shared generation identifier to reject mixed runs. See [measurement and publication details](results/README.md).
 
+## Generate plots and tables
 
+Create an isolated Python environment and install the analysis dependencies:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r analysis/requirements.txt
+python analysis/analyze.py
+```
+
+The script reads all five CSV files from `results/csv/` and writes five plots to `results/plots/` and three tables to `results/tables/`. To analyze a new run, generate its CSVs in the default location first. The analysis script currently uses fixed repository paths; it does not accept a custom input directory.
+
+## Results and scope
+
+On the bundled samples, the full pattern lists produce **390 English matches** and **264 Arabic matches**. Aho–Corasick recorded the lowest full-list median total time in both representations. Rankings for smaller pattern sets vary; closely spaced measurements should not be treated as a reliable ordering.
+
+![Performance by pattern count](results/plots/pattern_count.png)
+
+These measurements describe one machine and one text and query list per language. They do not establish a general performance ranking or isolate the effect of language.
+
+- [Results and interpretation](docs/analysis.md)
+- [Benchmark methodology and environment](results/README.md)
+- [Dataset hashes and provenance](datasets/README.md)
+
+The original dataset article URLs, revisions, and attribution records are unavailable. The provenance document records this limitation and provides hashes for reproducing the bundled inputs.
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| `include/`, `src/` | Matching algorithms and search command. |
+| `benchmarks/` | Benchmark runner and UTF-8 decoder. |
+| `tests/` | C++ correctness tests and Python integration tests. |
+| `datasets/` | Arabic and English text samples and pattern lists. |
+| `analysis/` | Plotting and table-generation script. |
+| `results/` | CSV measurements, plots, tables, and methodology. |
+| `docs/` | Experimental analysis. |

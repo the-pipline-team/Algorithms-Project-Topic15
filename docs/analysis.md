@@ -1,70 +1,35 @@
-# Results Analysis
+# Results analysis
 
-This document analyses the benchmark results in `results/csv/`. The environment they were measured in is described in `results/README.md`.
+The benchmark uses one English computing text (28,525 UTF-8 bytes, 35 patterns) and one Arabic computing text (27,811 bytes, 30 patterns). Each case includes three warm-ups and 21 measured runs. Matchers report overlapping literal matches. Before timing, the benchmark compares each algorithm’s complete position list for each pattern with a brute-force search in the same representation. [Benchmark environment and timing boundaries](../results/README.md)
 
-To regenerate the plots and tables:
+## One pattern at a time
 
-```bash
-pip install -r analysis/requirements.txt
-python3 analysis/analyze.py
-```
+In byte mode, KMP had the lowest median time per input byte across patterns on the English sample (0.60 ns/byte). BMH had the lowest on the Arabic sample (1.13 ns/byte). Each observation in the comparison is the median build-plus-search time for one pattern divided by the text’s byte length. The reported summary is the median across those patterns. [Single-pattern table](../results/tables/single_ns_per_byte.md)
 
-## 1. Single-pattern search: English vs Arabic
+![Single-pattern comparison](../results/plots/single_language_comparison.png)
 
-The texts differ slightly in size (28,525 vs 27,811 bytes), so times are normalised to **nanoseconds per text byte**. Each value is the median over all patterns of that language.
+Pattern length varies alongside the query’s contents and frequency. For example, BMH’s shift table depends on which symbols occur near the pattern’s end. The scatter plot measures elapsed time for each actual query. Isolating the effect of length or explaining the difference between these two texts would require controlled patterns or counters for shifts, comparisons and partial matches.
 
-| Algorithm | English | Arabic |
-| --- | ---: | ---: |
-| KMP | 2.46 | 4.71 |
-| BMH | 1.78 | 1.37 |
-| Aho-Corasick | 5.93 | 12.99 |
+![Timing by pattern length](../results/plots/pattern_length.png)
 
-![Language comparison](../results/plots/single_language_comparison.png)
+![Variation across queries](../results/plots/single_spread.png)
 
-Observations:
+## Number of patterns
 
-- **BMH is the fastest single-pattern algorithm in both languages.** It is the only one that is faster on Arabic than on English.
-- **KMP and Aho-Corasick are about 2× slower per byte on Arabic.**
-- **Aho-Corasick is the slowest for a single pattern.** Building and walking an automaton costs more than a simple table lookup when there is only one pattern to find.
+Each point uses the first 1, 2, 4, 8, … patterns in file order, ending with the full list. KMP and BMH perform one search per query. Aho-Corasick shares preprocessing across queries and searches the text once. On the English sample, Aho-Corasick first recorded the lowest median at 32 patterns in both representations. On the Arabic sample, it first led at eight patterns on bytes and 16 on code points. At eight Arabic code-point patterns, KMP’s median was 160.4 µs and Aho-Corasick’s was 161.7 µs. Their measured ranges overlapped (155.0–167.0 µs and 155.1–173.2 µs respectively), so this run does not establish a reliable winner at eight. Changing the order changes which patterns occur in each prefix. The sweep therefore identifies the fastest algorithm at these measured points, without establishing a general crossover count.
 
-Why BMH is faster on Arabic: every Arabic letter takes 2 bytes in UTF-8, so the same word is about twice as long in bytes. BMH can skip up to the pattern length on each mismatch, so longer patterns give longer skips. Many Arabic letters also share the same first byte (`0xD8`/`0xD9`), but BMH looks at the last byte of the window, and that byte varies more.
+![Total time by prefix size](../results/plots/pattern_count.png)
 
-Why KMP and Aho-Corasick are slower on Arabic: both read every byte of the text. Arabic text shares leading bytes, so partial matches happen more often. Each partial match makes the algorithm follow failure links back, which adds work.
+In byte mode, Aho-Corasick took 382.9 µs for the full English list and 335.3 µs for the full Arabic list. Its position lists covered 390 and 264 matches respectively. The bars use the median of the per-run totals. Preprocessing and search each have a separately computed median in the table, so their rounded sum can differ from the plotted total. [Full-list phase timings](../results/tables/multi_pattern.md)
 
-## 2. Effect of pattern length
+![Full-list total times](../results/plots/multi_pattern.png)
 
-![Pattern length](../results/plots/pattern_length.png)
+## Bytes, code points and retained memory
 
-- **BMH gets faster as the pattern gets longer**, as its O(n/m) best case predicts. This is clearest in Arabic, where patterns reach 40 bytes.
-- **KMP changes much less than BMH.** It reads every byte whatever the pattern length, as its O(n) bound predicts, but it still gets somewhat faster on longer patterns, especially in Arabic. Longer patterns have fewer partial matches to fall back from.
-- **Aho-Corasick shows the most scatter** and is always above the other two.
+The English text has 28,525 code points, the same as its byte length. The Arabic sample has 15,155 code points. With all 30 Arabic patterns, Aho-Corasick took 335.3 µs on bytes and 208.9 µs on decoded code points. KMP and BMH also took less time on the decoded Arabic sample. Both representations were prepared before timing, so these results describe matching when the desired representation is already available. Decoding, normalization and grapheme segmentation are outside the experiment. [Full-list representation comparison](../results/tables/representations.md)
 
-![Spread](../results/plots/single_spread.png)
+Aho-Corasick retained the most matcher heap storage of the three algorithms for every full list. For the Arabic list it retained 109,808 bytes in byte mode and 56,048 bytes in code-point mode. KMP retained 5,768 and 3,648 bytes respectively. These are live allocator requests for matcher state after preparation. Input and result buffers, allocator overhead and transient allocations are excluded. A complete application’s peak memory also depends on those costs. [Memory measurement method](../results/README.md)
 
-## 3. Multi-pattern search
+## Limits of interpretation
 
-KMP and BMH are run once per pattern. Aho-Corasick builds one automaton for all the patterns and scans the text once.
-
-| Language | Patterns | KMP (µs) | BMH (µs) | Aho total (µs) | Aho preprocessing (µs) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| English | 35 | 2811.0 | 3238.7 | 692.9 | 50.0 |
-| Arabic | 30 | 4234.5 | 1874.8 | 473.7 | 39.0 |
-
-![Multi-pattern](../results/plots/multi_pattern.png)
-
-- **Aho-Corasick is 4–9× faster than looping a single-pattern algorithm.** KMP and BMH scan the text once for each pattern; Aho-Corasick scans it only once in total.
-- **Preprocessing is a small part of the cost:** about 7–8% of Aho-Corasick's total time.
-- **All three algorithms report the same match counts** (390 in English, 264 in Arabic), which confirms they agree on the results.
-
-## 4. Conclusions
-
-1. **For a single pattern, use BMH.** It is fastest in both languages and benefits from the longer byte length of Arabic UTF-8.
-2. **For many patterns, use Aho-Corasick.** Its single pass over the text beats any per-pattern loop.
-3. **Language matters.** On UTF-8 bytes, Arabic text hurts the algorithms that read every byte (KMP, Aho-Corasick) and helps the one that skips (BMH).
-
-## 5. Limitations
-
-- **The texts are small (about 28 KB).** Some maximum run times are up to 6× the median (BMH, English, pattern `search`). Rerunning with `./build/benchmark --repeat 20` would give more stable numbers.
-- **Only raw UTF-8 byte matching is measured.** Research question 2, which compares UTF-8 bytes with decoded Unicode code points (`char32_t`), is not covered by the current benchmark.
-- **Memory use is not recorded.**
-- **The results come from one machine and one compiler** (see `results/README.md`).
+The results describe one machine, build, corpus and query list per language. Text content, symbol distribution, query order and match frequencies vary together. Repeating these texts increases the input length while preserving their content and introducing concatenation boundaries. Generalization to other documents or claims about the effect of language require additional independently sampled corpora and controlled comparisons. Upstream source revisions and pattern-selection records remain unknown. [Dataset provenance](../datasets/README.md)

@@ -2,19 +2,26 @@
 #include <vector>
 #include <string>
 #include <random>
+#include <type_traits>
+#include <utility>
 
 #include "bmh.h"
 
 using namespace std;
 
+static_assert(is_copy_constructible_v<BmhPattern<char>>);
+static_assert(is_move_constructible_v<BmhPattern<char>>);
+static_assert(!is_copy_assignable_v<BmhPattern<char>>);
+static_assert(!is_move_assignable_v<BmhPattern<char>>);
+
 /*
  * Brute-force search used to validate BMH.
  */
-vector<int> naiveSearch(
+vector<size_t> naiveSearch(
     const string& text,
     const string& pattern)
 {
-    vector<int> matches;
+    vector<size_t> matches;
 
     if (pattern.empty())
     {
@@ -36,7 +43,7 @@ vector<int> naiveSearch(
 
         if (found)
         {
-            matches.push_back(static_cast<int>(i));
+            matches.push_back(i);
         }
     }
 
@@ -47,9 +54,9 @@ bool checkTest(
     const string& name,
     const string& text,
     const string& pattern,
-    const vector<int>& expected)
+    const vector<size_t>& expected)
 {
-    vector<int> actual = bmhSearch(text, pattern);
+    vector<size_t> actual = bmhSearch(text, pattern);
 
     if (actual != expected)
     {
@@ -64,6 +71,13 @@ bool checkTest(
 int main()
 {
     bool allPassed = true;
+    BmhPattern<char32_t> unicode(U"م😀", pmr::get_default_resource());
+    BmhPattern<char32_t> moved(std::move(unicode));
+    if (!unicode.search(U"م😀").empty() || moved.search(U"😀م😀م😀") != vector<size_t>{1, 3})
+    {
+        cerr << "FAIL: code-point offsets\n";
+        allPassed = false;
+    }
 
     allPassed &= checkTest(
         "basic match",

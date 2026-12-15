@@ -3,11 +3,13 @@
 Usage (from the repository root):
     python3 analysis/analyze.py
 
-Reads:  results/csv/results_single.csv, results/csv/results_multi.csv
+Reads:  results/csv/results_{single,multi,sweep,en,ar}.csv
 Writes: results/plots/*.png, results/tables/*.md
 """
 
+import csv
 from pathlib import Path
+import sys
 
 import matplotlib
 
@@ -89,15 +91,20 @@ def plot_spread(single):
     save(fig, "single_spread.png")
 
 
-def plot_multi(multi):
-    """All patterns at once: KMP/BMH loop vs one Aho-Corasick pass."""
+def multi_summary(multi):
     table = multi[["Dataset", "Algorithm", "PatternCount", "Matches"]].copy()
     table["PreprocessUs"] = (multi["PreprocessMedianNs"] / 1000).round(1)
     table["SearchUs"] = (multi["SearchMedianNs"] / 1000).round(1)
     table["TotalUs"] = (multi["TotalMedianNs"] / 1000).round(1)
-    aho_total = table[table["Algorithm"] == "Aho-Corasick"].set_index("Dataset")["TotalUs"]
+    aho_ns = multi[multi["Algorithm"] == "Aho-Corasick"].set_index("Dataset")["TotalMedianNs"]
     table["TimesSlowerThanAho"] = (
-        table["TotalUs"] / table["Dataset"].map(aho_total)).round(2)
+        multi["TotalMedianNs"] / multi["Dataset"].map(aho_ns)).round(2)
+    return table
+
+
+def plot_multi(multi):
+    """All patterns at once: KMP/BMH loop vs one Aho-Corasick pass."""
+    table = multi_summary(multi)
     write_table(table.set_index(["Dataset", "Algorithm"]).astype(object).fillna(""),
                 "multi_pattern.md")
 
@@ -106,31 +113,77 @@ def plot_multi(multi):
         data = multi[multi["Dataset"] == lang].set_index("Algorithm")
         for i, alg in enumerate(ALGORITHMS):
             row = data.loc[alg]
-            if alg == "Aho-Corasick":
-                pre = row["PreprocessMedianNs"] / 1e6
-                search = row["SearchMedianNs"] / 1e6
-                ax.bar(i, search, color=COLORS[alg], label="Aho-Corasick search")
-                ax.bar(i, pre, bottom=search, color="#2E6B3A",
-                       label="Aho-Corasick preprocessing")
-            else:
-                ax.bar(i, row["TotalMedianNs"] / 1e6, color=COLORS[alg])
+            ax.bar(i, row["TotalMedianNs"] / 1e6, color=COLORS[alg])
         ax.set_xticks(range(len(ALGORITHMS)), ALGORITHMS)
         count = int(data["PatternCount"].iloc[0])
         ax.set_title(f"{lang} ({count} patterns)")
     axes[0].set_ylabel("Median total time (ms)")
-    axes[1].legend()
     fig.suptitle("Multi-pattern search")
     save(fig, "multi_pattern.png")
 
 
+def plot_sweep(sweep):
+    """Plot measured totals for each ordered prefix and representation."""
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7), sharey=True)
+    for row, mode in zip(axes, ("byte", "codepoint")):
+        for ax, lang in zip(row, LANGUAGES):
+            data = sweep[(sweep["Dataset"] == lang) & (sweep["Representation"] == mode)]
+            for alg in ALGORITHMS:
+                d = data[data["Algorithm"] == alg].sort_values("PatternCount")
+                ax.plot(d["PatternCount"], d["TotalMedianNs"] / 1e6,
+                        marker="o", label=alg, color=COLORS[alg])
+            ax.set_title(f"{lang}, {mode}")
+            ax.set_xlabel("Patterns in prefix")
+        row[0].set_ylabel("Median total time (ms)")
+    axes[0, 0].legend()
+    save(fig, "pattern_count.png")
+
+    full = sweep[sweep["PatternCount"] == sweep.groupby("Dataset")["PatternCount"].transform("max")].copy()
+    full["TotalUs"] = (full["TotalMedianNs"] / 1000).round(1)
+    write_table(full.set_index(["Dataset", "Representation", "Algorithm"])[
+        ["PatternCount", "TextUnits", "Matches", "TotalUs", "RetainedHeapBytes"]],
+        "representations.md")
+
+
+def load_results(directory):
+    # The Python CSV engine preserves NUL characters in benchmark patterns.
+    # Allow patterns longer than its default field limit for this read.
+    previous_limit = csv.field_size_limit()
+    try:
+        try:
+            csv.field_size_limit(sys.maxsize)
+        except OverflowError:
+            # Older Python versions take a 32-bit C long on 64-bit Windows.
+            csv.field_size_limit(2**31 - 1)
+        return _read_results(directory)
+    finally:
+        csv.field_size_limit(previous_limit)
+
+
+def _read_results(directory):
+    frames = {}
+    generation = None
+    for name in ("single", "multi", "sweep", "en", "ar"):
+        frame = pd.read_csv(directory / f"results_{name}.csv", dtype={"Generation": str},
+                            keep_default_na=False, engine="python")
+        if frame.empty or "Generation" not in frame:
+            raise ValueError(f"Missing benchmark generation in results_{name}.csv")
+        ids = frame["Generation"]
+        if generation is None:
+            generation = ids.iloc[0]
+        if not generation or not ids.eq(generation).all():
+            raise ValueError("Mixed benchmark generations. Rerun the benchmark and analysis.")
+        frames[name] = frame
+    return frames["single"], frames["multi"], frames["sweep"]
+
+
 def main():
+    single, multi, sweep = load_results(CSV)
     PLOTS.mkdir(parents=True, exist_ok=True)
     TABLES.mkdir(parents=True, exist_ok=True)
 
-    single = pd.read_csv(CSV / "results_single.csv")
-    multi = pd.read_csv(CSV / "results_multi.csv")
     # The CSVs call it "Aho"; use the full name in plots and tables.
-    for df in (single, multi):
+    for df in (single, multi, sweep):
         df["Algorithm"] = df["Algorithm"].replace("Aho", "Aho-Corasick")
     single["NsPerByte"] = single["TotalMedianNs"] / single["TextBytes"]
 
@@ -138,6 +191,7 @@ def main():
     plot_pattern_length(single)
     plot_spread(single)
     plot_multi(multi)
+    plot_sweep(sweep)
 
 
 if __name__ == "__main__":
