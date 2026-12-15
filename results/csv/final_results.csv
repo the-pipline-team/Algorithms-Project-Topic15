@@ -1,196 +1,196 @@
-Algorithm,Dataset,Pattern,PatternLength,ExecutionTimeMicroseconds,Matches
-KMP,English,AI,2,295,23
-BMH,English,AI,2,503,23
-Aho,English,AI,2,1090,23
-KMP,English,data,4,321,68
-BMH,English,data,4,537,68
-Aho,English,data,4,1116,68
-KMP,English,text,4,383,8
-BMH,English,text,4,408,8
-Aho,English,text,4,1269,8
-KMP,English,code,4,328,11
-BMH,English,code,4,367,11
-Aho,English,code,4,1155,11
-KMP,English,NASA,4,367,7
-BMH,English,NASA,4,456,7
-Aho,English,NASA,4,1148,7
-KMP,English,search,6,359,29
-BMH,English,search,6,500,29
-Aho,English,search,6,1270,29
-KMP,English,string,6,357,8
-BMH,English,string,6,464,8
-Aho,English,string,6,1217,8
-KMP,English,model,5,352,14
-BMH,English,model,5,360,14
-Aho,English,model,5,1105,14
-KMP,English,robot,5,362,3
-BMH,English,robot,5,323,3
-Aho,English,robot,5,1388,3
-KMP,English,theory,6,394,11
-BMH,English,theory,6,393,11
-Aho,English,theory,6,1354,11
-KMP,English,algorithm,9,374,30
-BMH,English,algorithm,9,327,30
-Aho,English,algorithm,9,1786,30
-KMP,English,database,8,332,18
-BMH,English,database,8,320,18
-Aho,English,database,8,1132,18
-KMP,English,computer,8,341,18
-BMH,English,computer,8,333,18
-Aho,English,computer,8,1443,18
-KMP,English,learning,8,441,21
-BMH,English,learning,8,450,21
-Aho,English,learning,8,1174,21
-KMP,English,language,8,341,31
-BMH,English,language,8,361,31
-Aho,English,language,8,1151,31
-KMP,English,network,7,457,7
-BMH,English,network,7,524,7
-Aho,English,network,7,1684,7
-KMP,English,science,7,380,11
-BMH,English,science,7,398,11
-Aho,English,science,7,1203,11
-KMP,English,software,8,352,8
-BMH,English,software,8,380,8
-Aho,English,software,8,1260,8
-KMP,English,hardware,8,388,3
-BMH,English,hardware,8,322,3
-Aho,English,hardware,8,1299,3
-KMP,English,programming,11,355,14
-BMH,English,programming,11,325,14
-Aho,English,programming,11,1191,14
-KMP,English,machine learning,16,317,3
-BMH,English,machine learning,16,251,3
-Aho,English,machine learning,16,1102,3
-KMP,English,deep learning,13,317,3
-BMH,English,deep learning,13,331,3
-Aho,English,deep learning,13,1219,3
-KMP,English,computer science,16,432,7
-BMH,English,computer science,16,347,7
-Aho,English,computer science,16,1668,7
-KMP,English,data structure,14,328,17
-BMH,English,data structure,14,256,17
-Aho,English,data structure,14,1160,17
-KMP,English,artificial intelligence,23,374,1
-BMH,English,artificial intelligence,23,219,1
-Aho,English,artificial intelligence,23,1761,1
-KMP,English,neural network,14,370,3
-BMH,English,neural network,14,295,3
-Aho,English,neural network,14,1675,3
-KMP,English,operating system,16,428,3
-BMH,English,operating system,16,283,3
-Aho,English,operating system,16,1579,3
-KMP,English,software engineering,20,484,2
-BMH,English,software engineering,20,266,2
-Aho,English,software engineering,20,1694,2
-KMP,English,computer vision,15,436,1
-BMH,English,computer vision,15,345,1
-Aho,English,computer vision,15,1174,1
-KMP,English,database system,15,272,2
-BMH,English,database system,15,204,2
-Aho,English,database system,15,842,2
-KMP,English,natural language processing,27,241,2
-BMH,English,natural language processing,27,100,2
-Aho,English,natural language processing,27,962,2
-KMP,English,large language model,20,269,1
-BMH,English,large language model,20,125,1
-Aho,English,large language model,20,691,1
-KMP,English,string matching algorithm,25,174,0
-BMH,English,string matching algorithm,25,100,0
-Aho,English,string matching algorithm,25,625,0
-KMP,English,database management system,26,161,2
-BMH,English,database management system,26,89,2
-Aho,English,database management system,26,584,2
-KMP,English,human computer interaction,26,207,0
-BMH,English,human computer interaction,26,164,0
-Aho,English,human computer interaction,26,588,0
-KMP,Arabic,مصر,6,323,36
-BMH,Arabic,مصر,6,245,36
-Aho,Arabic,مصر,6,974,36
-KMP,Arabic,النيل,10,391,9
-BMH,Arabic,النيل,10,206,9
-Aho,Arabic,النيل,10,1327,9
-KMP,Arabic,علم,6,327,13
-BMH,Arabic,علم,6,254,13
-Aho,Arabic,علم,6,1088,13
-KMP,Arabic,جامعة,10,354,8
-BMH,Arabic,جامعة,10,238,8
-Aho,Arabic,جامعة,10,1062,8
-KMP,Arabic,القاهرة,14,384,2
-BMH,Arabic,القاهرة,14,172,2
-Aho,Arabic,القاهرة,14,1230,2
-KMP,Arabic,البرمجة,14,346,16
-BMH,Arabic,البرمجة,14,146,16
-Aho,Arabic,البرمجة,14,1255,16
-KMP,Arabic,الحاسوب,14,271,26
-BMH,Arabic,الحاسوب,14,121,26
-Aho,Arabic,الحاسوب,14,980,26
-KMP,Arabic,البيانات,16,287,64
-BMH,Arabic,البيانات,16,100,64
-Aho,Arabic,البيانات,16,829,64
-KMP,Arabic,الشبكات,14,199,3
-BMH,Arabic,الشبكات,14,116,3
-Aho,Arabic,الشبكات,14,750,3
-KMP,Arabic,المبرمج,14,204,7
-BMH,Arabic,المبرمج,14,108,7
-Aho,Arabic,المبرمج,14,716,7
-KMP,Arabic,الخوارزمية,20,236,0
-BMH,Arabic,الخوارزمية,20,79,0
-Aho,Arabic,الخوارزمية,20,706,0
-KMP,Arabic,الخوارزميات,22,207,2
-BMH,Arabic,الخوارزميات,22,89,2
-Aho,Arabic,الخوارزميات,22,863,2
-KMP,Arabic,الجامعة,14,208,3
-BMH,Arabic,الجامعة,14,91,3
-Aho,Arabic,الجامعة,14,702,3
-KMP,Arabic,الحضارة,14,201,6
-BMH,Arabic,الحضارة,14,93,6
-Aho,Arabic,الحضارة,14,706,6
-KMP,Arabic,الذكاء,12,229,5
-BMH,Arabic,الذكاء,12,117,5
-Aho,Arabic,الذكاء,12,723,5
-KMP,Arabic,الاصطناعي,18,202,4
-BMH,Arabic,الاصطناعي,18,66,4
-Aho,Arabic,الاصطناعي,18,706,4
-KMP,Arabic,التعلم,12,231,4
-BMH,Arabic,التعلم,12,103,4
-Aho,Arabic,التعلم,12,781,4
-KMP,Arabic,الحوسبة,14,208,2
-BMH,Arabic,الحوسبة,14,82,2
-Aho,Arabic,الحوسبة,14,712,2
-KMP,Arabic,اللغة,10,209,7
-BMH,Arabic,اللغة,10,107,7
-Aho,Arabic,اللغة,10,701,7
-KMP,Arabic,النصوص,12,215,3
-BMH,Arabic,النصوص,12,106,3
-Aho,Arabic,النصوص,12,719,3
-KMP,Arabic,علم الحاسوب,21,192,4
-BMH,Arabic,علم الحاسوب,21,70,4
-Aho,Arabic,علم الحاسوب,21,636,4
-KMP,Arabic,الذكاء الاصطناعي,31,203,4
-BMH,Arabic,الذكاء الاصطناعي,31,49,4
-Aho,Arabic,الذكاء الاصطناعي,31,718,4
-KMP,Arabic,قواعد البيانات,27,214,15
-BMH,Arabic,قواعد البيانات,27,70,15
-Aho,Arabic,قواعد البيانات,27,525,15
-KMP,Arabic,قاعدة البيانات,27,180,14
-BMH,Arabic,قاعدة البيانات,27,70,14
-Aho,Arabic,قاعدة البيانات,27,539,14
-KMP,Arabic,هندسة البرمجيات,29,193,1
-BMH,Arabic,هندسة البرمجيات,29,59,1
-Aho,Arabic,هندسة البرمجيات,29,516,1
-KMP,Arabic,معالجة اللغة الطبيعية,40,205,2
-BMH,Arabic,معالجة اللغة الطبيعية,40,54,2
-Aho,Arabic,معالجة اللغة الطبيعية,40,580,2
-KMP,Arabic,جامعة الإسكندرية,31,189,1
-BMH,Arabic,جامعة الإسكندرية,31,54,1
-Aho,Arabic,جامعة الإسكندرية,31,617,1
-KMP,Arabic,مصر العربية,21,198,3
-BMH,Arabic,مصر العربية,21,92,3
-Aho,Arabic,مصر العربية,21,593,3
-KMP,Arabic,اللغة العربية,25,247,0
-BMH,Arabic,اللغة العربية,25,96,0
-Aho,Arabic,اللغة العربية,25,2093,0
-KMP,Arabic,نظام التشغيل,23,231,0
-BMH,Arabic,نظام التشغيل,23,91,0
-Aho,Arabic,نظام التشغيل,23,762,0
+Algorithm,Dataset,Pattern,PatternLength,TextBytes,Runs,PreprocessMedianNs,SearchMedianNs,TotalMedianNs,TotalMinNs,TotalMaxNs,Matches
+KMP,English,AI,2,28525,21,,,70808,40357,78134,23
+BMH,English,AI,2,28525,21,,,58167,57362,67131,23
+Aho,English,AI,2,28525,21,222,122278,122495,121243,152053,23
+KMP,English,data,4,28525,21,,,51390,50860,62642,68
+BMH,English,data,4,28525,21,,,83923,79921,116153,68
+Aho,English,data,4,28525,21,723,252916,253550,121111,299469,68
+KMP,English,text,4,28525,21,,,143612,141674,167291,8
+BMH,English,text,4,28525,21,,,136162,129602,150564,8
+Aho,English,text,4,28525,21,768,349241,350225,324872,391865,8
+KMP,English,code,4,28525,21,,,106884,105916,131780,11
+BMH,English,code,4,28525,21,,,91873,90441,100721,11
+Aho,English,code,4,28525,21,638,263894,264542,198718,281263,11
+KMP,English,NASA,4,28525,21,,,55453,55328,67826,7
+BMH,English,NASA,4,28525,21,,,54806,53609,58590,7
+Aho,English,NASA,4,28525,21,458,179487,179945,138491,189908,7
+KMP,English,search,6,28525,21,,,75776,75272,78395,29
+BMH,English,search,6,28525,21,,,78647,73710,97771,29
+Aho,English,search,6,28525,21,451,169192,169663,146742,181166,29
+KMP,English,string,6,28525,21,,,65862,65318,80821,8
+BMH,English,string,6,28525,21,,,69787,65212,79912,8
+Aho,English,string,6,28525,21,393,146189,146622,145548,151639,8
+KMP,English,model,5,28525,21,,,49439,49141,51459,14
+BMH,English,model,5,28525,21,,,53126,51934,58976,14
+Aho,English,model,5,28525,21,364,113332,113737,113138,156317,14
+KMP,English,robot,5,28525,21,,,62451,61852,65969,3
+BMH,English,robot,5,28525,21,,,44369,42385,50396,3
+Aho,English,robot,5,28525,21,385,193274,193798,191092,201923,3
+KMP,English,theory,6,28525,21,,,72489,71889,74508,11
+BMH,English,theory,6,28525,21,,,60822,57063,68801,11
+Aho,English,theory,6,28525,21,396,164412,164822,162783,172745,11
+KMP,English,algorithm,9,28525,21,,,72492,71909,75058,30
+BMH,English,algorithm,9,28525,21,,,39375,36545,51755,30
+Aho,English,algorithm,9,28525,21,679,257711,258250,252996,300945,30
+KMP,English,database,8,28525,21,,,51547,51286,54847,18
+BMH,English,database,8,28525,21,,,42769,38398,51670,18
+Aho,English,database,8,28525,21,564,121874,122444,121731,125184,18
+KMP,English,computer,8,28525,21,,,56216,55837,58612,18
+BMH,English,computer,8,28525,21,,,39360,37325,50023,18
+Aho,English,computer,8,28525,21,549,140948,141479,140341,146212,18
+KMP,English,learning,8,28525,21,,,63000,54650,66295,21
+BMH,English,learning,8,28525,21,,,62808,57307,68358,21
+Aho,English,learning,8,28525,21,551,129607,130247,129288,134703,21
+KMP,English,language,8,28525,21,,,53721,53315,56162,31
+BMH,English,language,8,28525,21,,,43821,39515,50827,31
+Aho,English,language,8,28525,21,562,130425,130916,129451,286359,31
+KMP,English,network,7,28525,21,,,64708,64401,67635,7
+BMH,English,network,7,28525,21,,,54912,49651,73493,7
+Aho,English,network,7,28525,21,482,251365,251938,249330,304609,7
+KMP,English,science,7,28525,21,,,63158,62402,65462,11
+BMH,English,science,7,28525,21,,,61117,54891,68532,11
+Aho,English,science,7,28525,21,434,143197,143601,141799,147879,11
+KMP,English,software,8,28525,21,,,63696,63138,65342,8
+BMH,English,software,8,28525,21,,,48358,44134,61079,8
+Aho,English,software,8,28525,21,549,142675,143267,142027,210960,8
+KMP,English,hardware,8,28525,21,,,51243,51019,60257,3
+BMH,English,hardware,8,28525,21,,,43710,41069,57145,3
+Aho,English,hardware,8,28525,21,551,135872,136436,135128,138983,3
+KMP,English,programming,11,28525,21,,,50315,49927,52347,14
+BMH,English,programming,11,28525,21,,,27314,26825,49705,14
+Aho,English,programming,11,28525,21,651,142432,143149,140775,149717,14
+KMP,English,machine learning,16,28525,21,,,51012,50846,53598,3
+BMH,English,machine learning,16,28525,21,,,32443,30442,43363,3
+Aho,English,machine learning,16,28525,21,1034,119348,120490,118705,131938,3
+KMP,English,deep learning,13,28525,21,,,55414,51661,56304,3
+BMH,English,deep learning,13,28525,21,,,41022,39027,48860,3
+Aho,English,deep learning,13,28525,21,731,115487,116240,114825,152653,3
+KMP,English,computer science,16,28525,21,,,56323,55676,57943,7
+BMH,English,computer science,16,28525,21,,,39852,36330,56402,7
+Aho,English,computer science,16,28525,21,1080,141687,142737,140823,202604,7
+KMP,English,data structure,14,28525,21,,,52173,51880,54271,17
+BMH,English,data structure,14,28525,21,,,25773,25486,33366,17
+Aho,English,data structure,14,28525,21,831,124486,125392,123748,131133,17
+KMP,English,artificial intelligence,23,28525,21,,,71533,70759,205882,1
+BMH,English,artificial intelligence,23,28525,21,,,24178,24084,25723,1
+Aho,English,artificial intelligence,23,28525,21,1780,257219,258950,254438,317042,1
+KMP,English,neural network,14,28525,21,,,64658,64173,66092,3
+BMH,English,neural network,14,28525,21,,,40194,35642,46810,3
+Aho,English,neural network,14,28525,21,882,256474,257394,245127,272645,3
+KMP,English,operating system,16,28525,21,,,62500,61852,76592,3
+BMH,English,operating system,16,28525,21,,,38990,36412,44393,3
+Aho,English,operating system,16,28525,21,1018,140326,141292,139688,145595,3
+KMP,English,software engineering,20,28525,21,,,63699,63125,65984,2
+BMH,English,software engineering,20,28525,21,,,28136,28058,33743,2
+Aho,English,software engineering,20,28525,21,1465,146611,148005,143811,177368,2
+KMP,English,computer vision,15,28525,21,,,56244,55874,168932,1
+BMH,English,computer vision,15,28525,21,,,32321,31006,47519,1
+Aho,English,computer vision,15,28525,21,964,151036,151938,145592,226318,1
+KMP,English,database system,15,28525,21,,,55150,54864,58943,2
+BMH,English,database system,15,28525,21,,,28335,26143,33855,2
+Aho,English,database system,15,28525,21,833,122376,123136,121996,126010,2
+KMP,English,natural language processing,27,28525,21,,,64384,63818,66614,2
+BMH,English,natural language processing,27,28525,21,,,32210,30888,36457,2
+Aho,English,natural language processing,27,28525,21,1989,251922,253911,249970,260760,2
+KMP,English,large language model,20,28525,21,,,60104,53288,181605,1
+BMH,English,large language model,20,28525,21,,,27229,26366,40970,1
+Aho,English,large language model,20,28525,21,1525,135226,136652,127539,241661,1
+KMP,English,string matching algorithm,25,28525,21,,,65799,65285,68425,0
+BMH,English,string matching algorithm,25,28525,21,,,26886,26785,32926,0
+Aho,English,string matching algorithm,25,28525,21,1794,148882,151138,146624,172338,0
+KMP,English,database management system,26,28525,21,,,54946,51296,57501,2
+BMH,English,database management system,26,28525,21,,,20735,20628,27426,2
+Aho,English,database management system,26,28525,21,1708,122629,124266,123281,128349,2
+KMP,English,human computer interaction,26,28525,21,,,49288,48916,64380,0
+BMH,English,human computer interaction,26,28525,21,,,28545,28079,37321,0
+Aho,English,human computer interaction,26,28525,21,1775,131763,133492,131646,147871,0
+KMP,Arabic,مصر,6,27811,21,,,119505,109514,244424,36
+BMH,Arabic,مصر,6,27811,21,,,62786,61509,74135,36
+Aho,Arabic,مصر,6,27811,21,443,239096,241094,234352,620413,36
+KMP,Arabic,النيل,10,27811,21,,,126560,124483,134535,9
+BMH,Arabic,النيل,10,27811,21,,,56753,52897,66071,9
+Aho,Arabic,النيل,10,27811,21,1103,472995,474147,332198,535025,9
+KMP,Arabic,علم,6,27811,21,,,200045,187336,214119,13
+BMH,Arabic,علم,6,27811,21,,,118254,114063,137898,13
+Aho,Arabic,علم,6,27811,21,724,418948,419750,410585,443645,13
+KMP,Arabic,جامعة,10,27811,21,,,196642,191009,215659,8
+BMH,Arabic,جامعة,10,27811,21,,,80199,74980,103496,8
+Aho,Arabic,جامعة,10,27811,21,1156,395091,396270,312200,469518,8
+KMP,Arabic,القاهرة,14,27811,21,,,148447,146070,195617,2
+BMH,Arabic,القاهرة,14,27811,21,,,49219,46172,68603,2
+Aho,Arabic,القاهرة,14,27811,21,941,304360,305309,301836,453678,2
+KMP,Arabic,البرمجة,14,27811,21,,,120272,117932,130243,16
+BMH,Arabic,البرمجة,14,27811,21,,,37688,37141,46693,16
+Aho,Arabic,البرمجة,14,27811,21,936,316099,316990,314457,320941,16
+KMP,Arabic,الحاسوب,14,27811,21,,,119831,117985,125385,26
+BMH,Arabic,الحاسوب,14,27811,21,,,35568,34338,49064,26
+Aho,Arabic,الحاسوب,14,27811,21,871,313403,314255,312159,348732,26
+KMP,Arabic,البيانات,16,27811,21,,,119881,118386,126255,64
+BMH,Arabic,البيانات,16,27811,21,,,32055,31516,49339,64
+Aho,Arabic,البيانات,16,27811,21,1128,322813,323903,318984,352368,64
+KMP,Arabic,الشبكات,14,27811,21,,,123008,117320,125956,3
+BMH,Arabic,الشبكات,14,27811,21,,,34408,33840,44073,3
+Aho,Arabic,الشبكات,14,27811,21,873,309233,310106,307246,323520,3
+KMP,Arabic,المبرمج,14,27811,21,,,120425,117513,144501,7
+BMH,Arabic,المبرمج,14,27811,21,,,44586,38389,158536,7
+Aho,Arabic,المبرمج,14,27811,21,941,312882,313748,309028,590537,7
+KMP,Arabic,الخوارزمية,20,27811,21,,,119408,117991,126662,0
+BMH,Arabic,الخوارزمية,20,27811,21,,,27999,27464,40506,0
+Aho,Arabic,الخوارزمية,20,27811,21,1474,308850,310303,306624,460341,0
+KMP,Arabic,الخوارزميات,22,27811,21,,,119387,116627,124361,2
+BMH,Arabic,الخوارزميات,22,27811,21,,,26612,26423,37566,2
+Aho,Arabic,الخوارزميات,22,27811,21,1632,307348,309024,305458,326450,2
+KMP,Arabic,الجامعة,14,27811,21,,,120288,118135,193336,3
+BMH,Arabic,الجامعة,14,27811,21,,,35715,35397,42479,3
+Aho,Arabic,الجامعة,14,27811,21,850,309111,309910,305829,369596,3
+KMP,Arabic,الحضارة,14,27811,21,,,118794,117484,126490,6
+BMH,Arabic,الحضارة,14,27811,21,,,34047,32708,49190,6
+Aho,Arabic,الحضارة,14,27811,21,908,311032,311916,308413,361785,6
+KMP,Arabic,الذكاء,12,27811,21,,,119357,117167,159019,5
+BMH,Arabic,الذكاء,12,27811,21,,,41756,40662,56584,5
+Aho,Arabic,الذكاء,12,27811,21,836,311395,312177,307332,506105,5
+KMP,Arabic,الاصطناعي,18,27811,21,,,119447,118280,228319,4
+BMH,Arabic,الاصطناعي,18,27811,21,,,25040,24515,36742,4
+Aho,Arabic,الاصطناعي,18,27811,21,1343,308717,309989,306704,346909,4
+KMP,Arabic,التعلم,12,27811,21,,,119281,117929,125967,4
+BMH,Arabic,التعلم,12,27811,21,,,39437,38241,78379,4
+Aho,Arabic,التعلم,12,27811,21,846,315250,316052,312453,369869,4
+KMP,Arabic,الحوسبة,14,27811,21,,,120457,117988,126479,2
+BMH,Arabic,الحوسبة,14,27811,21,,,38799,36164,76296,2
+Aho,Arabic,الحوسبة,14,27811,21,932,312153,313181,304156,373622,2
+KMP,Arabic,اللغة,10,27811,21,,,119563,117004,140401,7
+BMH,Arabic,اللغة,10,27811,21,,,55662,50583,62248,7
+Aho,Arabic,اللغة,10,27811,21,802,312084,312759,303964,580720,7
+KMP,Arabic,النصوص,12,27811,21,,,119260,117064,338571,3
+BMH,Arabic,النصوص,12,27811,21,,,40257,38845,54982,3
+Aho,Arabic,النصوص,12,27811,21,798,310337,311591,305912,644721,3
+KMP,Arabic,علم الحاسوب,21,27811,21,,,118464,115410,126616,4
+BMH,Arabic,علم الحاسوب,21,27811,21,,,27516,26805,34109,4
+Aho,Arabic,علم الحاسوب,21,27811,21,1915,290311,292251,262553,522186,4
+KMP,Arabic,الذكاء الاصطناعي,31,27811,21,,,124439,117848,213659,4
+BMH,Arabic,الذكاء الاصطناعي,31,27811,21,,,19134,18744,66776,4
+Aho,Arabic,الذكاء الاصطناعي,31,27811,21,2387,312068,314334,304769,343859,4
+KMP,Arabic,قواعد البيانات,27,27811,21,,,107687,106106,111124,15
+BMH,Arabic,قواعد البيانات,27,27811,21,,,29890,28074,36751,15
+Aho,Arabic,قواعد البيانات,27,27811,21,1891,220461,222183,218937,499978,15
+KMP,Arabic,قاعدة البيانات,27,27811,21,,,110600,109607,120383,14
+BMH,Arabic,قاعدة البيانات,27,27811,21,,,28356,27802,37179,14
+Aho,Arabic,قاعدة البيانات,27,27811,21,1881,221301,223147,220525,264339,14
+KMP,Arabic,هندسة البرمجيات,29,27811,21,,,106883,105733,152950,1
+BMH,Arabic,هندسة البرمجيات,29,27811,21,,,30886,29966,35798,1
+Aho,Arabic,هندسة البرمجيات,29,27811,21,2020,217392,219419,215715,223571,1
+KMP,Arabic,معالجة اللغة الطبيعية,40,27811,21,,,116267,115272,119567,2
+BMH,Arabic,معالجة اللغة الطبيعية,40,27811,21,,,20601,20469,26728,2
+Aho,Arabic,معالجة اللغة الطبيعية,40,27811,21,3519,247587,250955,240569,296478,2
+KMP,Arabic,جامعة الإسكندرية,31,27811,21,,,117536,116237,121709,1
+BMH,Arabic,جامعة الإسكندرية,31,27811,21,,,23807,23599,27332,1
+Aho,Arabic,جامعة الإسكندرية,31,27811,21,2374,255182,257469,249749,432612,1
+KMP,Arabic,مصر العربية,21,27811,21,,,111987,107764,133678,3
+BMH,Arabic,مصر العربية,21,27811,21,,,34631,33633,48778,3
+Aho,Arabic,مصر العربية,21,27811,21,1494,238984,240488,236616,426109,3
+KMP,Arabic,اللغة العربية,25,27811,21,,,121665,116774,296682,0
+BMH,Arabic,اللغة العربية,25,27811,21,,,30962,30327,41061,0
+Aho,Arabic,اللغة العربية,25,27811,21,2103,320252,322281,305703,483640,0
+KMP,Arabic,نظام التشغيل,23,27811,21,,,108834,107364,112457,0
+BMH,Arabic,نظام التشغيل,23,27811,21,,,31588,28795,37674,0
+Aho,Arabic,نظام التشغيل,23,27811,21,1622,225933,227589,223920,232285,0

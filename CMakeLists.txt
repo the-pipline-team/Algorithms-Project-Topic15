@@ -22,6 +22,15 @@ add_executable(string_matching
     src/aho_corasick.cpp
 )
 
+# Benchmark (writes CSV files to results/csv/)
+add_executable(benchmark
+    benchmarks/benchmark.cpp
+    src/kmp.cpp
+    src/bmh.cpp
+    src/aho_corasick.cpp
+)
+target_compile_definitions(benchmark PRIVATE BENCH_ROOT="${PROJECT_SOURCE_DIR}")
+
 # Tests
 enable_testing()
 
