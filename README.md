@@ -84,6 +84,7 @@ The planned experiments will compare:
 | KMP, BMH, Aho-Corasick | Implemented on UTF-8 bytes |
 | Unit tests | Normal, missing and overlapping matches, plus randomized checks against a brute-force search |
 | Benchmark | Exports timing CSVs to `results/csv/` |
+| Command-line tool | `string_matching` searches a UTF-8 text file (English or Arabic) for a list of patterns with KMP, BMH, Aho-Corasick or all three |
 | Analysis | Plots in `results/plots/`, tables in `results/tables/`, write-up in [docs/analysis.md](docs/analysis.md) |
 
 Still to do:
@@ -102,10 +103,30 @@ Requirements:
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-./build/string_matching
 ```
 
-The executable currently prints the project title.
+Search a text file for every pattern in a patterns file:
+
+```bash
+./build/string_matching <text_file> <patterns_file> [algorithm]
+
+./build/string_matching datasets/english/wikipedia_en.txt datasets/english/patterns_en.txt kmp
+./build/string_matching datasets/arabic/wikipedia_ar.txt datasets/arabic/patterns_ar.txt
+```
+
+- `text_file`: the text to search, in UTF-8 (English or Arabic)
+- `patterns_file`: one pattern per line; empty lines are skipped
+- `algorithm` (optional): `kmp`, `bmh`, `ac` (Aho-Corasick) or `all` (default)
+
+For each algorithm the program prints its name, the total number of matches and the positions of every pattern:
+
+```text
+Algorithm: KMP
+Total matches: 390
+Pattern "AI" found at positions: [24, 518, 727, ...]
+```
+
+Positions are byte offsets into the UTF-8 text, so an Arabic letter counts as 2 bytes. A UTF-8 byte-order mark and Windows line endings are handled. If a file cannot be opened or the algorithm name is not recognised, the program prints an error and exits with code 1.
 
 Run the tests:
 
