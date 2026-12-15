@@ -16,6 +16,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -78,7 +79,7 @@ static bool readPatterns(const string& path, vector<string>& patterns)
 
 // positions[i] holds the match positions of patterns[i].
 static void printResults(const string& name, const vector<string>& patterns,
-                         const vector<vector<int>>& positions)
+                         const vector<vector<size_t>>& positions)
 {
     size_t total = 0;
     for (const auto& p : positions)
@@ -100,23 +101,23 @@ static void printResults(const string& name, const vector<string>& patterns,
     cout << '\n';
 }
 
-static vector<vector<int>> runSingle(vector<int> (*search)(const string&, const string&),
+static vector<vector<size_t>> runSingle(vector<size_t> (*search)(const string&, const string&),
                                      const string& text, const vector<string>& patterns)
 {
-    vector<vector<int>> positions;
+    vector<vector<size_t>> positions;
     positions.reserve(patterns.size());
     for (const string& p : patterns)
         positions.push_back(search(text, p));
     return positions;
 }
 
-static vector<vector<int>> runAho(const string& text, const vector<string>& patterns)
+static vector<vector<size_t>> runAho(const string& text, const vector<string>& patterns)
 {
     AhoCorasick ac;
     for (size_t i = 0; i < patterns.size(); i++)
         ac.addPattern(patterns[i], static_cast<int>(i));
 
-    vector<vector<int>> positions(patterns.size());
+    vector<vector<size_t>> positions(patterns.size());
     // Matches come out in text order, so each pattern's list is already sorted.
     for (const auto& match : ac.search(text))
         positions[static_cast<size_t>(match.first)].push_back(match.second);
@@ -161,6 +162,12 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    if (patterns.size() > static_cast<size_t>(numeric_limits<int>::max()))
+    {
+        cerr << "Error: too many patterns for integer pattern IDs\n";
+        return 1;
+    }
+
     cout << "Text: " << textPath << " (" << text.size() << " bytes)\n";
     cout << "Patterns: " << patterns.size() << " from " << patternsPath << '\n';
     cout << "Positions are byte offsets into the text.\n\n";
@@ -173,5 +180,10 @@ int main(int argc, char* argv[])
     if (all || algorithm == "ac")
         printResults("Aho-Corasick", patterns, runAho(text, patterns));
 
+    if (!cout.flush())
+    {
+        cerr << "Error: cannot write search results to standard output\n";
+        return 1;
+    }
     return 0;
 }

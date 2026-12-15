@@ -1,45 +1,14 @@
-/*
- * Benchmark for KMP, Boyer-Moore-Horspool and Aho-Corasick
- * on the Arabic and English datasets.
- *
- * Two experiments are run for each language:
- *
- *   1. Single pattern: every algorithm searches for one pattern at a time.
- *      -> results/csv/results_en.csv, results/csv/results_ar.csv,
- *         and both together in results/csv/results_single.csv
- *
- *   2. All patterns: KMP and BMH loop over the whole pattern list, while
- *      Aho-Corasick builds one automaton for all patterns and scans the
- *      text once.
- *      -> results/csv/results_multi.csv
- *
- * Method:
- *   - steady_clock, nanoseconds
- *   - warm-up runs that are not recorded, then N measured runs
- *   - median, min and max of the measured runs are reported
- *   - Aho-Corasick preprocessing (trie + failure links) and search are
- *     timed separately. KMP and BMH build their tables inside the search
- *     function, so only their total time is available (the Preprocess and
- *     Search columns are left empty for them).
- *   - match counts of the three algorithms are compared; the program
- *     exits with code 1 if they ever disagree.
- *
- * Usage:
- *   benchmark [--runs N] [--warmup N] [--repeat K] [--root DIR] [--out DIR]
- *
- *   --runs    measured runs per case (default 21)
- *   --warmup  warm-up runs per case (default 3)
- *   --repeat  concatenate the text K times to get a larger input (default 1)
- *   --root    project root holding datasets/ (default: the source directory)
- *   --out     output directory for the CSV files (default: <root>/results/csv)
- */
-
 #include <algorithm>
 #include <chrono>
-#include <cstdlib>
+#include <limits>
+#include <map>
+#include <functional>
+#include <iomanip>
+#include <random>
+#include "utf8.h"
 #include <filesystem>
 #include <fstream>
-#include <functional>
+#include <type_traits>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -62,7 +31,7 @@ using Clock = chrono::steady_clock;
 // Written after every run so the compiler cannot drop the search calls.
 static volatile size_t sink = 0;
 
-static bool allMatchCountsAgree = true;
+
 
 struct Options
 {
@@ -71,6 +40,7 @@ struct Options
     int repeat = 1;
     fs::path root = BENCH_ROOT;
     fs::path out;
+    string generation;
 };
 
 struct Language
@@ -81,37 +51,50 @@ struct Language
     fs::path patterns;
 };
 
-// Summary of one timed case. Times are in nanoseconds; -1 means "not measured".
+// Summary of one timed case, in nanoseconds and bytes.
 struct Result
 {
     string algorithm;
-    long long preprocessMedian = -1;
-    long long searchMedian = -1;
+    long long preprocessMedian = 0;
+    long long searchMedian = 0;
     long long totalMedian = 0;
     long long totalMin = 0;
     long long totalMax = 0;
     size_t matches = 0;
+    size_t retainedBytes = 0;
 };
 
 // ---------------------------------------------------------------- helpers
 
+// Removes a UTF-8 byte-order mark, like main.cpp does.
+static void stripBom(string& s)
+{
+    if (s.size() >= 3 && s.compare(0, 3, "\xEF\xBB\xBF") == 0)
+        s.erase(0, 3);
+}
+
 static string loadFile(const fs::path& path)
 {
+    if (!fs::is_regular_file(path))
+        throw runtime_error("Expected a regular file: " + path.string());
     ifstream file(path, ios::binary);
     if (!file)
-        throw runtime_error("Cannot open file: " + path.string());
-
-    stringstream buffer;
-    buffer << file.rdbuf();
-    return buffer.str();
+        throw runtime_error("Cannot open " + path.string());
+    string content;
+    char chunk[8192];
+    while (file.read(chunk, sizeof chunk) || file.gcount())
+        content.append(chunk, static_cast<size_t>(file.gcount()));
+    if (file.bad() || !file.eof())
+        throw runtime_error("Read failed: " + path.string());
+    stripBom(content);
+    if (content.empty())
+        throw runtime_error("Empty input: " + path.string());
+    return content;
 }
 
 static vector<string> loadPatterns(const fs::path& path)
 {
-    ifstream file(path, ios::binary);
-    if (!file)
-        throw runtime_error("Cannot open file: " + path.string());
-
+    istringstream file(loadFile(path));
     vector<string> patterns;
     string line;
     while (getline(file, line))
@@ -121,13 +104,17 @@ static vector<string> loadPatterns(const fs::path& path)
         if (!line.empty())
             patterns.push_back(line);
     }
+    if (patterns.empty() || patterns.size() > static_cast<size_t>(numeric_limits<int>::max()))
+        throw runtime_error("Invalid pattern count: " + path.string());
     return patterns;
 }
 
 static long long medianOf(vector<long long> values)
 {
     sort(values.begin(), values.end());
-    return values[values.size() / 2];
+    const auto upper = values.size() / 2;
+    const auto lower = (values.size() - 1) / 2;
+    return values[lower] + (values[upper] - values[lower]) / 2;
 }
 
 static long long elapsedNs(Clock::time_point start, Clock::time_point end)
@@ -138,7 +125,7 @@ static long long elapsedNs(Clock::time_point start, Clock::time_point end)
 // Quotes a CSV field when it contains a comma, quote or newline.
 static string csvField(const string& value)
 {
-    if (value.find_first_of(",\"\n") == string::npos)
+    if (value.find_first_of(",\"\r\n") == string::npos)
         return value;
 
     string quoted = "\"";
@@ -151,194 +138,247 @@ static string csvField(const string& value)
     return quoted + "\"";
 }
 
-static string optionalNs(long long ns)
+// Used only in an untimed preparation pass. Counts live requested heap bytes.
+class CountingResource : public pmr::memory_resource
 {
-    return ns < 0 ? "" : to_string(ns);
+public:
+    size_t live = 0;
+private:
+    void* do_allocate(size_t bytes, size_t alignment) override
+    {
+        void* p = pmr::new_delete_resource()->allocate(bytes, alignment);
+        live += bytes;
+        return p;
+    }
+    void do_deallocate(void* p, size_t bytes, size_t alignment) override
+    {
+        live -= bytes;
+        pmr::new_delete_resource()->deallocate(p, bytes, alignment);
+    }
+    bool do_is_equal(const pmr::memory_resource& other) const noexcept override
+    {
+        return this == &other;
+    }
+};
+
+using Positions = vector<vector<size_t>>;
+
+template<class Char>
+Positions reference(const basic_string<Char>& text, const vector<basic_string<Char>>& patterns)
+{
+    Positions result(patterns.size());
+    for (size_t id = 0; id < patterns.size(); ++id)
+    {
+        const auto& p = patterns[id];
+        if (p.size() > text.size())
+            continue;
+        for (size_t i = 0; i <= text.size() - p.size(); ++i)
+            if (text.compare(i, p.size(), p) == 0)
+                result[id].push_back(i);
+    }
+    return result;
 }
 
-// ------------------------------------------------------------- measuring
-
-/*
- * Times a function that does the whole job in one call (KMP, BMH).
- * fn returns the number of matches.
- */
-static Result timeTotal(const string& algorithm, const Options& opt,
-                        const function<size_t()>& fn)
+struct TimedCase
 {
-    for (int i = 0; i < opt.warmup; i++)
-        sink = sink + fn();
+    Result result;
+    function<pair<long long, long long>()> sample;
+    vector<long long> prep, search, total;
+};
 
-    vector<long long> totals;
-    Result r;
-    r.algorithm = algorithm;
-
-    for (int i = 0; i < opt.runs; i++)
+template<class Prepare, class Search, class Verify>
+TimedCase makeCase(string name, Prepare prepare, Search search, Verify verify)
+{
+    TimedCase c;
+    c.result.algorithm = name;
     {
+        CountingResource memory;
+        auto matcher = prepare(&memory);
+        c.result.retainedBytes = memory.live;
+        c.result.matches = verify(search(matcher));
+    }
+    c.sample = [prepare, search]() {
         auto start = Clock::now();
-        size_t matches = fn();
-        auto end = Clock::now();
-
-        sink = sink + matches;
-        r.matches = matches;
-        totals.push_back(elapsedNs(start, end));
-    }
-
-    r.totalMedian = medianOf(totals);
-    r.totalMin = *min_element(totals.begin(), totals.end());
-    r.totalMax = *max_element(totals.begin(), totals.end());
-    return r;
-}
-
-/*
- * Times Aho-Corasick with preprocessing and search measured separately.
- * Preprocessing = inserting the patterns into the trie + building failure links.
- */
-static Result timeAho(const Options& opt, const vector<string>& patterns,
-                      const string& text)
-{
-    auto runOnce = [&](long long& preprocessNs, long long& searchNs) {
-        auto t0 = Clock::now();
-        AhoCorasick ac;
-        for (size_t id = 0; id < patterns.size(); id++)
-            ac.addPattern(patterns[id], static_cast<int>(id));
-        ac.buildFailureLinks();
-        auto t1 = Clock::now();
-        size_t matches = ac.search(text).size();
-        auto t2 = Clock::now();
-
-        preprocessNs = elapsedNs(t0, t1);
-        searchNs = elapsedNs(t1, t2);
-        sink = sink + matches;
-        return matches;
-    };
-
-    long long pre = 0, search = 0;
-    for (int i = 0; i < opt.warmup; i++)
-        runOnce(pre, search);
-
-    vector<long long> pres, searches, totals;
-    Result r;
-    r.algorithm = "Aho";
-
-    for (int i = 0; i < opt.runs; i++)
-    {
-        r.matches = runOnce(pre, search);
-        pres.push_back(pre);
-        searches.push_back(search);
-        totals.push_back(pre + search);
-    }
-
-    r.preprocessMedian = medianOf(pres);
-    r.searchMedian = medianOf(searches);
-    r.totalMedian = medianOf(totals);
-    r.totalMin = *min_element(totals.begin(), totals.end());
-    r.totalMax = *max_element(totals.begin(), totals.end());
-    return r;
-}
-
-static void checkAgreement(const vector<Result>& results, const string& what)
-{
-    for (const Result& r : results)
-    {
-        if (r.matches != results.front().matches)
+        auto matcher = prepare(pmr::get_default_resource());
+        auto ready = Clock::now();
+        auto matches = search(matcher);
+        auto finish = Clock::now();
+        if constexpr (is_same_v<decltype(matches), Positions>)
         {
-            allMatchCountsAgree = false;
-            cerr << "MATCH COUNT MISMATCH for " << what << ":";
-            for (const Result& x : results)
-                cerr << " " << x.algorithm << "=" << x.matches;
-            cerr << '\n';
-            return;
+            for (const auto& positions : matches)
+                sink += positions.size();
+        }
+        else
+            sink += matches.size();
+        return make_pair(elapsedNs(start, ready), elapsedNs(ready, finish));
+    };
+    return c;
+}
+
+// Rotate the first case each round, including across representations in the sweep.
+static void measure(vector<TimedCase>& cases, const Options& opt)
+{
+    for (int round = -opt.warmup; round < opt.runs; ++round)
+    {
+        const auto first = round < 0 ? static_cast<size_t>(round + opt.warmup)
+                                     : static_cast<size_t>(round);
+        for (size_t j = 0; j < cases.size(); ++j)
+        {
+            auto& c = cases[(first + j) % cases.size()];
+            auto [prep, search] = c.sample();
+            if (round >= 0)
+            {
+                c.prep.push_back(prep);
+                c.search.push_back(search);
+                c.total.push_back(prep + search);
+            }
         }
     }
+    for (auto& c : cases)
+    {
+        c.result.preprocessMedian = medianOf(c.prep);
+        c.result.searchMedian = medianOf(c.search);
+        c.result.totalMedian = medianOf(c.total);
+        c.result.totalMin = *min_element(c.total.begin(), c.total.end());
+        c.result.totalMax = *max_element(c.total.begin(), c.total.end());
+    }
 }
 
-// ----------------------------------------------------------- experiments
+template<class Matcher, class Char>
+TimedCase singleCase(string name, const basic_string<Char>& text,
+                     const vector<basic_string<Char>>& patterns, const Positions& expected)
+{
+    auto prepare = [&](pmr::memory_resource* memory) {
+        pmr::vector<Matcher> matchers(memory);
+        matchers.reserve(patterns.size());
+        for (const auto& p : patterns)
+            matchers.emplace_back(p, memory);
+        return matchers;
+    };
+    auto search = [&](const auto& matchers) {
+        Positions positions;
+        positions.reserve(matchers.size());
+        for (const auto& m : matchers)
+            positions.push_back(m.search(text));
+        return positions;
+    };
+    return makeCase(name, prepare, search, [&](const Positions& actual) {
+        if (actual != expected)
+            throw runtime_error(name + " positions disagree with reference");
+        size_t count = 0;
+        for (const auto& positions : actual)
+            count += positions.size();
+        return count;
+    });
+}
 
-static const char* SINGLE_HEADER =
-    "Algorithm,Dataset,Pattern,PatternLength,TextBytes,Runs,"
-    "PreprocessMedianNs,SearchMedianNs,TotalMedianNs,TotalMinNs,TotalMaxNs,Matches\n";
+template<class Char>
+void appendCases(vector<TimedCase>& cases, const basic_string<Char>& text,
+                 const vector<basic_string<Char>>& patterns)
+{
+    auto expected = reference(text, patterns);
+    auto prepare = [&](pmr::memory_resource* memory) {
+        BasicAhoCorasick<Char> ac(memory);
+        for (size_t i = 0; i < patterns.size(); ++i)
+            ac.addPattern(patterns[i], static_cast<int>(i));
+        ac.buildFailureLinks();
+        return ac;
+    };
+    auto verify = [&](const auto& matches) {
+        Positions actual(patterns.size());
+        for (auto [id, pos] : matches)
+            actual.at(id).push_back(pos);
+        if (actual != expected)
+            throw runtime_error("Aho positions disagree with reference");
+        return matches.size();
+    };
+    cases.push_back(singleCase<KmpPattern<Char>>("KMP", text, patterns, expected));
+    cases.push_back(singleCase<BmhPattern<Char>>("BMH", text, patterns, expected));
+    cases.push_back(makeCase("Aho", prepare, [&](auto& ac) { return ac.search(text); }, verify));
+}
 
-static const char* MULTI_HEADER =
-    "Algorithm,Dataset,PatternCount,TotalPatternBytes,TextBytes,Runs,"
-    "PreprocessMedianNs,SearchMedianNs,TotalMedianNs,TotalMinNs,TotalMaxNs,Matches\n";
+static const string timesHeader = "Runs,PreprocessMedianNs,SearchMedianNs,TotalMedianNs,"
+                                  "TotalMinNs,TotalMaxNs,Matches,RetainedHeapBytes,Generation\n";
+static const string singleHeader = "Algorithm,Dataset,Pattern,PatternLength,TextBytes," + timesHeader;
+static const string multiHeader = "Algorithm,Dataset,PatternCount,TotalPatternBytes,TextBytes," + timesHeader;
 
 static void writeTimes(ostream& csv, const Result& r, const Options& opt)
 {
-    csv << opt.runs << ','
-        << optionalNs(r.preprocessMedian) << ','
-        << optionalNs(r.searchMedian) << ','
-        << r.totalMedian << ','
-        << r.totalMin << ','
-        << r.totalMax << ','
-        << r.matches << '\n';
+    csv << opt.runs << ',' << r.preprocessMedian << ',' << r.searchMedian << ','
+        << r.totalMedian << ',' << r.totalMin << ',' << r.totalMax << ','
+        << r.matches << ',' << r.retainedBytes << ',' << opt.generation << '\n';
 }
 
-static void runSinglePattern(const Language& lang, const string& text,
-                             const vector<string>& patterns, const Options& opt,
-                             ostream& languageCsv, ostream& singleCsv)
+static void sweep(const Options& opt, const Language& lang, const string& text,
+                  const vector<string>& patterns, const u32string& decodedText,
+                  const vector<u32string>& decodedPatterns, ostream& csv, ostream& allBytes)
 {
-    for (const string& pattern : patterns)
+    for (size_t count = 1;; count = min(patterns.size(), count * 2))
     {
-        vector<Result> results = {
-            timeTotal("KMP", opt, [&] { return kmpSearch(text, pattern).size(); }),
-            timeTotal("BMH", opt, [&] { return bmhSearch(text, pattern).size(); }),
-            timeAho(opt, {pattern}, text),
-        };
-
-        checkAgreement(results, lang.name + " pattern \"" + pattern + "\"");
-
-        for (const Result& r : results)
+        vector<string> bytes(patterns.begin(), patterns.begin() + count);
+        vector<u32string> points(decodedPatterns.begin(), decodedPatterns.begin() + count);
+        size_t byteCount = 0, pointCount = 0;
+        for (size_t i = 0; i < count; ++i)
         {
-            for (ostream* csv : {&languageCsv, &singleCsv})
+            byteCount += bytes[i].size();
+            pointCount += points[i].size();
+        }
+        vector<TimedCase> cases;
+        appendCases(cases, text, bytes);
+        const size_t byteCases = cases.size();
+        appendCases(cases, decodedText, points);
+        measure(cases, opt);
+        for (size_t i = 0; i < cases.size(); ++i)
+        {
+            const bool byteMode = i < byteCases;
+            const auto& r = cases[i].result;
+            csv << r.algorithm << ',' << lang.name << ',' << (byteMode ? "byte" : "codepoint")
+                << ',' << count << ',' << byteCount << ',' << (byteMode ? byteCount : pointCount)
+                << ',' << text.size() << ',' << (byteMode ? text.size() : decodedText.size()) << ',';
+            writeTimes(csv, r, opt);
+            if (byteMode && count == patterns.size())
             {
-                *csv << r.algorithm << ',' << lang.name << ','
-                     << csvField(pattern) << ',' << pattern.size() << ','
-                     << text.size() << ',';
-                writeTimes(*csv, r, opt);
+                allBytes << r.algorithm << ',' << lang.name << ',' << count << ','
+                         << byteCount << ',' << text.size() << ',';
+                writeTimes(allBytes, r, opt);
             }
         }
-
-        cout << "  " << pattern << '\n';
+        if (count == patterns.size())
+            break;
     }
 }
 
-static void runAllPatterns(const Language& lang, const string& text,
-                           const vector<string>& patterns, const Options& opt,
-                           ostream& csv)
+// Stage complete files on the destination filesystem. A failed input or
+// calculation never opens existing results. Rename commits each CSV atomically.
+static void publish(const fs::path& out, const map<string, ostringstream>& files)
 {
-    size_t totalPatternBytes = 0;
-    for (const string& p : patterns)
-        totalPatternBytes += p.size();
-
-    vector<Result> results = {
-        timeTotal("KMP", opt, [&] {
-            size_t matches = 0;
-            for (const string& p : patterns)
-                matches += kmpSearch(text, p).size();
-            return matches;
-        }),
-        timeTotal("BMH", opt, [&] {
-            size_t matches = 0;
-            for (const string& p : patterns)
-                matches += bmhSearch(text, p).size();
-            return matches;
-        }),
-        timeAho(opt, patterns, text),
-    };
-
-    checkAgreement(results, lang.name + " all patterns");
-
-    for (const Result& r : results)
+    fs::create_directories(out);
+    auto stage = out / (".benchmark-" + to_string(random_device{}()));
+    if (!fs::create_directory(stage))
+        throw runtime_error("Cannot create staging directory");
+    try
     {
-        csv << r.algorithm << ',' << lang.name << ','
-            << patterns.size() << ',' << totalPatternBytes << ','
-            << text.size() << ',';
-        writeTimes(csv, r, opt);
+        for (const auto& [name, content] : files)
+        {
+            auto dest = out / name;
+            if (fs::exists(dest) && !fs::is_regular_file(dest))
+                throw runtime_error("Invalid output path: " + dest.string());
+            ofstream file;
+            file.exceptions(ios::failbit | ios::badbit);
+            file.open(stage / name, ios::binary);
+            file << content.str();
+            file.close();
+        }
+        for (const auto& entry : files)
+            fs::rename(stage / entry.first, out / entry.first);
+        fs::remove(stage);
+    }
+    catch (...)
+    {
+        fs::remove_all(stage);
+        throw;
     }
 }
-
-// ------------------------------------------------------------------ main
-
 static Options parseArgs(int argc, char** argv)
 {
     Options opt;
@@ -352,12 +392,21 @@ static Options parseArgs(int argc, char** argv)
             return argv[++i];
         };
 
+        auto number = [&]() {
+            string input = value();
+            size_t consumed = 0;
+            int n = stoi(input, &consumed);
+            if (consumed != input.size())
+                throw invalid_argument("Invalid numeric value for " + arg);
+            return n;
+        };
+
         if (arg == "--runs")
-            opt.runs = stoi(value());
+            opt.runs = number();
         else if (arg == "--warmup")
-            opt.warmup = stoi(value());
+            opt.warmup = number();
         else if (arg == "--repeat")
-            opt.repeat = stoi(value());
+            opt.repeat = number();
         else if (arg == "--root")
             opt.root = value();
         else if (arg == "--out")
@@ -380,50 +429,55 @@ int main(int argc, char** argv)
     try
     {
         Options opt = parseArgs(argc, argv);
-        fs::create_directories(opt.out);
-
-        vector<Language> languages = {
-            {"English", "en",
-             opt.root / "datasets/english/wikipedia_en.txt",
-             opt.root / "datasets/english/patterns_en.txt"},
-            {"Arabic", "ar",
-             opt.root / "datasets/arabic/wikipedia_ar.txt",
-             opt.root / "datasets/arabic/patterns_ar.txt"},
-        };
-
-        ofstream singleCsv(opt.out / "results_single.csv");
-        ofstream multiCsv(opt.out / "results_multi.csv");
-        singleCsv << SINGLE_HEADER;
-        multiCsv << MULTI_HEADER;
-
-        for (const Language& lang : languages)
+        random_device entropy;
+        ostringstream generation;
+        generation << hex << setfill('0');
+        for (int i = 0; i < 4; ++i)
+            generation << setw(8) << entropy();
+        opt.generation = generation.str();
+        map<string, ostringstream> files;
+        auto& single = files["results_single.csv"];
+        auto& multi = files["results_multi.csv"];
+        auto& comparison = files["results_sweep.csv"];
+        single << singleHeader;
+        multi << multiHeader;
+        comparison << "Algorithm,Dataset,Representation,PatternCount,TotalPatternBytes,"
+                      "TotalPatternUnits,TextBytes,TextUnits," << timesHeader;
+        for (const Language& lang : vector<Language>{
+                {"English", "en", opt.root / "datasets/english/wikipedia_en.txt", opt.root / "datasets/english/patterns_en.txt"},
+                {"Arabic", "ar", opt.root / "datasets/arabic/wikipedia_ar.txt", opt.root / "datasets/arabic/patterns_ar.txt"}})
         {
-            string base = loadFile(lang.text);
+            const auto base = loadFile(lang.text);
             string text;
-            for (int i = 0; i < opt.repeat; i++)
+            for (int i = 0; i < opt.repeat; ++i)
                 text += base;
-
-            vector<string> patterns = loadPatterns(lang.patterns);
-
-            cout << lang.name << ": " << text.size() << " bytes, "
-                 << patterns.size() << " patterns, "
-                 << opt.warmup << " warm-up + " << opt.runs << " runs\n";
-
-            ofstream languageCsv(opt.out / ("results_" + lang.tag + ".csv"));
-            languageCsv << SINGLE_HEADER;
-
-            runSinglePattern(lang, text, patterns, opt, languageCsv, singleCsv);
-            runAllPatterns(lang, text, patterns, opt, multiCsv);
+            auto patterns = loadPatterns(lang.patterns);
+            auto decodedText = decodeUtf8(text);
+            vector<u32string> decodedPatterns;
+            for (const auto& p : patterns)
+                decodedPatterns.push_back(decodeUtf8(p));
+            auto& language = files["results_" + lang.tag + ".csv"];
+            language << singleHeader;
+            for (const auto& p : patterns)
+            {
+                const vector<string> one{p};
+                vector<TimedCase> cases;
+                appendCases(cases, text, one);
+                measure(cases, opt);
+                for (const auto& c : cases)
+                    for (auto* csv : {&single, &language})
+                    {
+                        const auto& r = c.result;
+                        *csv << r.algorithm << ',' << lang.name << ',' << csvField(p) << ','
+                             << p.size() << ',' << text.size() << ',';
+                        writeTimes(*csv, r, opt);
+                    }
+            }
+            sweep(opt, lang, text, patterns, decodedText, decodedPatterns, comparison, multi);
+            cout << lang.name << ": verified " << patterns.size() << " patterns\n";
         }
-
-        cout << "\nResults written to " << opt.out.string() << '\n';
-
-        if (!allMatchCountsAgree)
-        {
-            cerr << "Error: algorithms disagreed on match counts (see above).\n";
-            return 1;
-        }
-        return 0;
+        publish(opt.out, files);
+        cout << "Results written to " << opt.out << '\n';
     }
     catch (const exception& e)
     {
