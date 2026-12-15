@@ -6,6 +6,39 @@ We implemented **Knuth–Morris–Pratt (KMP)**, **Boyer–Moore–Horspool (BMH
 
 > **Project status:** this is a student experiment, not a released tool. There are no releases or prebuilt binaries, no stable interface, and no support for outside use. The code is published so the results can be checked and reproduced by building from source. No license has been chosen yet.
 
+## How to run it
+
+You need CMake 3.20 or newer and a C++17 compiler. From the repository root:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
+
+Search the bundled Arabic text for its pattern list with all three algorithms:
+
+```bash
+./build/string_matching datasets/arabic/wikipedia_ar.txt datasets/arabic/patterns_ar.txt
+```
+
+Use `datasets/english/wikipedia_en.txt` and `datasets/english/patterns_en.txt` for English. Add `kmp`, `bmh` or `ac` at the end to run one algorithm. Each result lists every match as a zero-based byte offset; for example, `ana` in `banana` is found at `[1, 3]`.
+
+Run the tests:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+One test checks the plotting script and is skipped unless the Python packages in `analysis/requirements.txt` are installed.
+
+Repeat the timing experiment, writing the results to a separate folder so the bundled ones stay as they are:
+
+```bash
+./build/benchmark --out /tmp/string-matching-results
+```
+
+Timings depend on the machine, so they will differ from ours; the match counts will not.
+
 ## What we found
 
 On one English text (28,525 bytes, 35 patterns) and one Arabic text (27,811 bytes, 30 patterns):
@@ -38,4 +71,4 @@ The original dataset article URLs, revisions, and attribution records are unavai
 | [Gasser Mohamed](https://github.com/gasse4) | Boyer–Moore–Horspool and its tests |
 | [Nader El-Sayed](https://github.com/abonader7) | Aho–Corasick and its tests |
 
-Build, test and benchmark instructions for the team are in [docs/development.md](docs/development.md).
+More detail on the benchmark options, output files and plotting is in [docs/development.md](docs/development.md).

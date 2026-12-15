@@ -71,3 +71,5 @@ build/
 test_kmp
 test_bmh
 test_aho
+# Team-internal notes (kept locally, not published)
+TEAM_TASKS.md
