@@ -45,7 +45,14 @@ static bool readFile(const string& path, string& content)
     ifstream in(path, ios::binary);
     if (!in)
         return false;
-    content.assign(istreambuf_iterator<char>(in), istreambuf_iterator<char>());
+    try
+    {
+        content.assign(istreambuf_iterator<char>(in), istreambuf_iterator<char>());
+    }
+    catch (const ios_base::failure&) // e.g. the path is a directory
+    {
+        return false;
+    }
     stripBom(content);
     return true;
 }
