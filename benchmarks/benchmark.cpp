@@ -6,7 +6,7 @@
  *
  *   1. Single pattern: every algorithm searches for one pattern at a time.
  *      -> results/csv/results_en.csv, results/csv/results_ar.csv,
- *         and both together in results/csv/final_results.csv
+ *         and both together in results/csv/results_single.csv
  *
  *   2. All patterns: KMP and BMH loop over the whole pattern list, while
  *      Aho-Corasick builds one automaton for all patterns and scans the
@@ -275,7 +275,7 @@ static void writeTimes(ostream& csv, const Result& r, const Options& opt)
 
 static void runSinglePattern(const Language& lang, const string& text,
                              const vector<string>& patterns, const Options& opt,
-                             ostream& languageCsv, ostream& finalCsv)
+                             ostream& languageCsv, ostream& singleCsv)
 {
     for (const string& pattern : patterns)
     {
@@ -289,7 +289,7 @@ static void runSinglePattern(const Language& lang, const string& text,
 
         for (const Result& r : results)
         {
-            for (ostream* csv : {&languageCsv, &finalCsv})
+            for (ostream* csv : {&languageCsv, &singleCsv})
             {
                 *csv << r.algorithm << ',' << lang.name << ','
                      << csvField(pattern) << ',' << pattern.size() << ','
@@ -391,9 +391,9 @@ int main(int argc, char** argv)
              opt.root / "datasets/arabic/patterns_ar.txt"},
         };
 
-        ofstream finalCsv(opt.out / "final_results.csv");
+        ofstream singleCsv(opt.out / "results_single.csv");
         ofstream multiCsv(opt.out / "results_multi.csv");
-        finalCsv << SINGLE_HEADER;
+        singleCsv << SINGLE_HEADER;
         multiCsv << MULTI_HEADER;
 
         for (const Language& lang : languages)
@@ -412,7 +412,7 @@ int main(int argc, char** argv)
             ofstream languageCsv(opt.out / ("results_" + lang.tag + ".csv"));
             languageCsv << SINGLE_HEADER;
 
-            runSinglePattern(lang, text, patterns, opt, languageCsv, finalCsv);
+            runSinglePattern(lang, text, patterns, opt, languageCsv, singleCsv);
             runAllPatterns(lang, text, patterns, opt, multiCsv);
         }
 
