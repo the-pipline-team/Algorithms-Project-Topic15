@@ -45,7 +45,14 @@ static bool readFile(const string& path, string& content)
     ifstream in(path, ios::binary);
     if (!in)
         return false;
-    content.assign(istreambuf_iterator<char>(in), istreambuf_iterator<char>());
+    try
+    {
+        content.assign(istreambuf_iterator<char>(in), istreambuf_iterator<char>());
+    }
+    catch (const ios_base::failure&) // e.g. the path is a directory
+    {
+        return false;
+    }
     stripBom(content);
     return true;
 }
@@ -112,7 +119,7 @@ static vector<vector<int>> runAho(const string& text, const vector<string>& patt
     vector<vector<int>> positions(patterns.size());
     // Matches come out in text order, so each pattern's list is already sorted.
     for (const auto& match : ac.search(text))
-        positions[match.first].push_back(match.second);
+        positions[static_cast<size_t>(match.first)].push_back(match.second);
     return positions;
 }
 
