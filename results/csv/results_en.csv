@@ -1,106 +1,106 @@
-Algorithm,Dataset,Pattern,PatternLength,ExecutionTimeMicroseconds,Matches
-KMP,English,AI,2,295,23
-BMH,English,AI,2,503,23
-Aho,English,AI,2,1090,23
-KMP,English,data,4,321,68
-BMH,English,data,4,537,68
-Aho,English,data,4,1116,68
-KMP,English,text,4,383,8
-BMH,English,text,4,408,8
-Aho,English,text,4,1269,8
-KMP,English,code,4,328,11
-BMH,English,code,4,367,11
-Aho,English,code,4,1155,11
-KMP,English,NASA,4,367,7
-BMH,English,NASA,4,456,7
-Aho,English,NASA,4,1148,7
-KMP,English,search,6,359,29
-BMH,English,search,6,500,29
-Aho,English,search,6,1270,29
-KMP,English,string,6,357,8
-BMH,English,string,6,464,8
-Aho,English,string,6,1217,8
-KMP,English,model,5,352,14
-BMH,English,model,5,360,14
-Aho,English,model,5,1105,14
-KMP,English,robot,5,362,3
-BMH,English,robot,5,323,3
-Aho,English,robot,5,1388,3
-KMP,English,theory,6,394,11
-BMH,English,theory,6,393,11
-Aho,English,theory,6,1354,11
-KMP,English,algorithm,9,374,30
-BMH,English,algorithm,9,327,30
-Aho,English,algorithm,9,1786,30
-KMP,English,database,8,332,18
-BMH,English,database,8,320,18
-Aho,English,database,8,1132,18
-KMP,English,computer,8,341,18
-BMH,English,computer,8,333,18
-Aho,English,computer,8,1443,18
-KMP,English,learning,8,441,21
-BMH,English,learning,8,450,21
-Aho,English,learning,8,1174,21
-KMP,English,language,8,341,31
-BMH,English,language,8,361,31
-Aho,English,language,8,1151,31
-KMP,English,network,7,457,7
-BMH,English,network,7,524,7
-Aho,English,network,7,1684,7
-KMP,English,science,7,380,11
-BMH,English,science,7,398,11
-Aho,English,science,7,1203,11
-KMP,English,software,8,352,8
-BMH,English,software,8,380,8
-Aho,English,software,8,1260,8
-KMP,English,hardware,8,388,3
-BMH,English,hardware,8,322,3
-Aho,English,hardware,8,1299,3
-KMP,English,programming,11,355,14
-BMH,English,programming,11,325,14
-Aho,English,programming,11,1191,14
-KMP,English,machine learning,16,317,3
-BMH,English,machine learning,16,251,3
-Aho,English,machine learning,16,1102,3
-KMP,English,deep learning,13,317,3
-BMH,English,deep learning,13,331,3
-Aho,English,deep learning,13,1219,3
-KMP,English,computer science,16,432,7
-BMH,English,computer science,16,347,7
-Aho,English,computer science,16,1668,7
-KMP,English,data structure,14,328,17
-BMH,English,data structure,14,256,17
-Aho,English,data structure,14,1160,17
-KMP,English,artificial intelligence,23,374,1
-BMH,English,artificial intelligence,23,219,1
-Aho,English,artificial intelligence,23,1761,1
-KMP,English,neural network,14,370,3
-BMH,English,neural network,14,295,3
-Aho,English,neural network,14,1675,3
-KMP,English,operating system,16,428,3
-BMH,English,operating system,16,283,3
-Aho,English,operating system,16,1579,3
-KMP,English,software engineering,20,484,2
-BMH,English,software engineering,20,266,2
-Aho,English,software engineering,20,1694,2
-KMP,English,computer vision,15,436,1
-BMH,English,computer vision,15,345,1
-Aho,English,computer vision,15,1174,1
-KMP,English,database system,15,272,2
-BMH,English,database system,15,204,2
-Aho,English,database system,15,842,2
-KMP,English,natural language processing,27,241,2
-BMH,English,natural language processing,27,100,2
-Aho,English,natural language processing,27,962,2
-KMP,English,large language model,20,269,1
-BMH,English,large language model,20,125,1
-Aho,English,large language model,20,691,1
-KMP,English,string matching algorithm,25,174,0
-BMH,English,string matching algorithm,25,100,0
-Aho,English,string matching algorithm,25,625,0
-KMP,English,database management system,26,161,2
-BMH,English,database management system,26,89,2
-Aho,English,database management system,26,584,2
-KMP,English,human computer interaction,26,207,0
-BMH,English,human computer interaction,26,164,0
-Aho,English,human computer interaction,26,588,0
+Algorithm,Dataset,Pattern,PatternLength,TextBytes,Runs,PreprocessMedianNs,SearchMedianNs,TotalMedianNs,TotalMinNs,TotalMaxNs,Matches
+KMP,English,AI,2,28525,21,,,100480,99814,123605,23
+BMH,English,AI,2,28525,21,,,79071,59679,244570,23
+Aho,English,AI,2,28525,21,504,170719,171326,134339,452263,23
+KMP,English,data,4,28525,21,,,58445,54746,163543,68
+BMH,English,data,4,28525,21,,,106777,81935,336480,68
+Aho,English,data,4,28525,21,383,138586,139046,136582,175885,68
+KMP,English,text,4,28525,21,,,79100,69751,181834,8
+BMH,English,text,4,28525,21,,,81677,68085,238872,8
+Aho,English,text,4,28525,21,710,201382,202456,180667,612112,8
+KMP,English,code,4,28525,21,,,65740,56638,226136,11
+BMH,English,code,4,28525,21,,,70819,51135,199782,11
+Aho,English,code,4,28525,21,453,168016,168533,149137,358001,11
+KMP,English,NASA,4,28525,21,,,43488,37524,116507,7
+BMH,English,NASA,4,28525,21,,,51904,44234,146439,7
+Aho,English,NASA,4,28525,21,489,150715,151176,129275,317131,7
+KMP,English,search,6,28525,21,,,83616,69878,478970,29
+BMH,English,search,6,28525,21,,,89622,78212,564053,29
+Aho,English,search,6,28525,21,611,192628,193820,170321,359931,29
+KMP,English,string,6,28525,21,,,99461,76734,321293,8
+BMH,English,string,6,28525,21,,,94554,86638,155920,8
+Aho,English,string,6,28525,21,1014,232453,233576,198620,510352,8
+KMP,English,model,5,28525,21,,,101520,91512,256423,14
+BMH,English,model,5,28525,21,,,69706,64406,102421,14
+Aho,English,model,5,28525,21,871,178230,179115,151051,402009,14
+KMP,English,robot,5,28525,21,,,103088,96956,119389,3
+BMH,English,robot,5,28525,21,,,56059,49790,69495,3
+Aho,English,robot,5,28525,21,648,242443,243002,204213,449548,3
+KMP,English,theory,6,28525,21,,,123333,77391,302604,11
+BMH,English,theory,6,28525,21,,,63186,57757,207169,11
+Aho,English,theory,6,28525,21,613,183195,183808,170646,214330,11
+KMP,English,algorithm,9,28525,21,,,83426,74433,280154,30
+BMH,English,algorithm,9,28525,21,,,48879,39342,183549,30
+Aho,English,algorithm,9,28525,21,1311,365321,367302,282826,667021,30
+KMP,English,database,8,28525,21,,,107556,92346,143988,18
+BMH,English,database,8,28525,21,,,55190,45010,177045,18
+Aho,English,database,8,28525,21,658,132511,134105,126661,442584,18
+KMP,English,computer,8,28525,21,,,70059,60142,227576,18
+BMH,English,computer,8,28525,21,,,65989,47697,121243,18
+Aho,English,computer,8,28525,21,720,169510,170344,155213,479635,18
+KMP,English,learning,8,28525,21,,,61079,56435,70685,21
+BMH,English,learning,8,28525,21,,,76349,68017,159215,21
+Aho,English,learning,8,28525,21,893,152978,154419,139801,203284,21
+KMP,English,language,8,28525,21,,,57931,56862,100330,31
+BMH,English,language,8,28525,21,,,50807,43613,61577,31
+Aho,English,language,8,28525,21,625,144997,146092,129901,409061,31
+KMP,English,network,7,28525,21,,,80032,69295,114523,7
+BMH,English,network,7,28525,21,,,64100,51846,101900,7
+Aho,English,network,7,28525,21,903,320016,321145,262221,533907,7
+KMP,English,science,7,28525,21,,,74856,66785,258528,11
+BMH,English,science,7,28525,21,,,70753,61268,238111,11
+Aho,English,science,7,28525,21,716,189369,190251,153976,467543,11
+KMP,English,software,8,28525,21,,,75340,66771,145838,8
+BMH,English,software,8,28525,21,,,53680,49987,93844,8
+Aho,English,software,8,28525,21,643,148724,149238,140586,381164,8
+KMP,English,hardware,8,28525,21,,,66029,51137,203162,3
+BMH,English,hardware,8,28525,21,,,48342,42316,96586,3
+Aho,English,hardware,8,28525,21,795,149631,150775,144448,180618,3
+KMP,English,programming,11,28525,21,,,53162,50376,193304,14
+BMH,English,programming,11,28525,21,,,37930,33329,115478,14
+Aho,English,programming,11,28525,21,826,174349,175275,141936,408874,14
+KMP,English,machine learning,16,28525,21,,,56457,56116,59204,3
+BMH,English,machine learning,16,28525,21,,,36310,34171,43187,3
+Aho,English,machine learning,16,28525,21,1352,143593,145623,128142,332868,3
+KMP,English,deep learning,13,28525,21,,,55425,54926,64421,3
+BMH,English,deep learning,13,28525,21,,,55667,48570,73002,3
+Aho,English,deep learning,13,28525,21,962,132327,133419,119281,143184,3
+KMP,English,computer science,16,28525,21,,,57717,56120,217931,7
+BMH,English,computer science,16,28525,21,,,41136,36417,147383,7
+Aho,English,computer science,16,28525,21,1336,167674,169032,153237,376690,7
+KMP,English,data structure,14,28525,21,,,62179,55632,185147,17
+BMH,English,data structure,14,28525,21,,,37091,31174,109533,17
+Aho,English,data structure,14,28525,21,1192,153380,154695,138672,282704,17
+KMP,English,artificial intelligence,23,28525,21,,,82507,78588,88067,1
+BMH,English,artificial intelligence,23,28525,21,,,28455,25679,122610,1
+Aho,English,artificial intelligence,23,28525,21,2375,313290,315565,290553,696390,1
+KMP,English,neural network,14,28525,21,,,81124,71149,105374,3
+BMH,English,neural network,14,28525,21,,,44836,39575,63290,3
+Aho,English,neural network,14,28525,21,1072,287205,288773,256823,598480,3
+KMP,English,operating system,16,28525,21,,,74579,68622,220365,3
+BMH,English,operating system,16,28525,21,,,49251,44016,55027,3
+Aho,English,operating system,16,28525,21,1472,162122,163411,149793,384631,3
+KMP,English,software engineering,20,28525,21,,,79649,72493,132665,2
+BMH,English,software engineering,20,28525,21,,,29931,29073,121118,2
+Aho,English,software engineering,20,28525,21,1533,151856,153367,143732,322356,2
+KMP,English,computer vision,15,28525,21,,,69200,63950,215866,1
+BMH,English,computer vision,15,28525,21,,,38566,33600,46177,1
+Aho,English,computer vision,15,28525,21,1261,167087,168753,154622,611325,1
+KMP,English,database system,15,28525,21,,,61705,56701,73145,2
+BMH,English,database system,15,28525,21,,,33580,31059,46955,2
+Aho,English,database system,15,28525,21,1133,135458,137035,126226,158718,2
+KMP,English,natural language processing,27,28525,21,,,69139,63838,266396,2
+BMH,English,natural language processing,27,28525,21,,,40891,39035,124279,2
+Aho,English,natural language processing,27,28525,21,3162,313833,316984,274951,656276,2
+KMP,English,large language model,20,28525,21,,,62814,54172,82563,1
+BMH,English,large language model,20,28525,21,,,27787,27470,33064,1
+Aho,English,large language model,20,28525,21,1887,152217,154104,137875,326477,1
+KMP,English,string matching algorithm,25,28525,21,,,65805,65331,210838,0
+BMH,English,string matching algorithm,25,28525,21,,,34633,26923,109671,0
+Aho,English,string matching algorithm,25,28525,21,2489,184052,186691,165205,468134,0
+KMP,English,database management system,26,28525,21,,,75300,58287,91855,2
+BMH,English,database management system,26,28525,21,,,23810,23711,29028,2
+Aho,English,database management system,26,28525,21,2246,134045,136458,123443,300610,2
+KMP,English,human computer interaction,26,28525,21,,,58432,54231,116561,0
+BMH,English,human computer interaction,26,28525,21,,,30638,29059,109191,0
+Aho,English,human computer interaction,26,28525,21,2690,180372,184309,144052,431334,0

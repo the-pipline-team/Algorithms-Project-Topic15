@@ -58,8 +58,9 @@ The planned experiments will compare:
 │   ├── bmh.h
 │   └── kmp.h
 ├── results/
+│   ├── README.md
 │   ├── csv/
-│   └── plot/
+│   └── plots/
 ├── src/
 │   ├── aho_corasick.cpp
 │   ├── bmh.cpp
@@ -97,7 +98,30 @@ cmake --build build
 ./build/string_matching
 ```
 
-The executable currently prints the project title. Algorithm execution and testing will be added during implementation.
+The executable currently prints the project title.
+
+Run the tests:
+
+```bash
+ctest --test-dir build
+```
+
+Run the benchmark (writes CSV files to `results/csv/`):
+
+```bash
+./build/benchmark                      # 3 warm-up + 21 measured runs per case
+./build/benchmark --runs 51 --repeat 20  # more runs, text concatenated 20 times
+```
+
+Options: `--runs N`, `--warmup N`, `--repeat K` (concatenate the text K times for a larger input), `--root DIR`, `--out DIR`.
+
+| File | Contents |
+| --- | --- |
+| `results_en.csv`, `results_ar.csv` | One pattern at a time, per language |
+| `results_single.csv` | Both single-pattern files combined |
+| `results_multi.csv` | All patterns at once: KMP and BMH loop over the list, Aho-Corasick builds one automaton |
+
+Times are in nanoseconds (median, min and max of the measured runs). Aho-Corasick preprocessing and search are timed separately. KMP and BMH build their tables inside the search call, so only their total time is reported. The benchmark exits with code 1 if the algorithms disagree on a match count.
 
 ## Datasets
 
@@ -120,7 +144,7 @@ The benchmark will use consistent compiler settings for every implementation and
 - Compare Arabic and English texts at multiple sizes
 - Compare pattern counts for single-pattern and multi-pattern methods
 - Record text size, pattern count, implementation, language, runtime and memory use
-- Store generated measurements and plots in `results/csv/` and `results/plot/`
+- Store generated measurements and plots in `results/csv/` and `results/plots/`
 
 ## Timeline
 
